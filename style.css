@@ -1,0 +1,281 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 500px;
+}
+
+.calculator {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Display */
+.display {
+    background: #2d3436;
+    padding: 20px;
+    text-align: right;
+    position: relative;
+}
+
+.display-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 2.5rem;
+    font-weight: 300;
+    outline: none;
+    word-wrap: break-word;
+    word-break: break-all;
+    max-height: 100px;
+    overflow-y: auto;
+}
+
+.display-input::-webkit-scrollbar {
+    width: 4px;
+}
+
+.display-input::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.display-input::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.display-memory {
+    font-size: 0.9rem;
+    color: #00bcd4;
+    margin-top: 5px;
+    min-height: 20px;
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    background: #f5f5f5;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #666;
+    transition: all 0.3s ease;
+    border-bottom: 3px solid transparent;
+}
+
+.tab-btn.active {
+    color: #667eea;
+    border-bottom-color: #667eea;
+    background: #f0f0f0;
+}
+
+.tab-btn:hover {
+    background: #eeeeee;
+}
+
+/* Tab Content */
+.tab-content {
+    display: none;
+    padding: 20px;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Button Grid */
+.button-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.btn {
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: #f0f0f0;
+    color: #333;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.btn:hover {
+    background: #e0e0e0;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.btn:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.operator-btn {
+    background: #667eea;
+    color: white;
+    font-weight: 700;
+}
+
+.operator-btn:hover {
+    background: #5568d3;
+}
+
+.equals-btn {
+    background: #00bcd4;
+    color: white;
+    font-weight: 700;
+    grid-column: span 1;
+}
+
+.equals-btn:hover {
+    background: #0097a7;
+}
+
+.clear-btn {
+    background: #ff6b6b;
+    color: white;
+    font-weight: 700;
+}
+
+.clear-btn:hover {
+    background: #e63946;
+}
+
+.memory-btn {
+    background: #95e1d3;
+    color: #333;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.memory-btn:hover {
+    background: #7fd3c0;
+}
+
+.function-btn {
+    background: #764ba2;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.function-btn:hover {
+    background: #663a99;
+}
+
+/* History */
+.history {
+    border-top: 1px solid #e0e0e0;
+    padding: 20px;
+    background: #fafafa;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.history h3 {
+    margin-bottom: 10px;
+    color: #333;
+    font-size: 0.9rem;
+}
+
+.history-list {
+    margin-bottom: 15px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.history-item {
+    background: white;
+    padding: 8px 12px;
+    margin-bottom: 5px;
+    border-radius: 5px;
+    border-left: 3px solid #667eea;
+    font-size: 0.85rem;
+    color: #555;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.history-item:hover {
+    background: #f5f5f5;
+    transform: translateX(5px);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .display-input {
+        font-size: 1.8rem;
+    }
+
+    .btn {
+        padding: 12px;
+        font-size: 0.9rem;
+    }
+
+    .button-grid {
+        gap: 8px;
+    }
+}
+
+/* Scrollbar Styling */
+.history-list::-webkit-scrollbar,
+.display-input::-webkit-scrollbar {
+    width: 6px;
+}
+
+.history-list::-webkit-scrollbar-track,
+.display-input::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 3px;
+}
+
+.history-list::-webkit-scrollbar-thumb,
+.display-input::-webkit-scrollbar-thumb {
+    background: rgba(102, 126, 234, 0.5);
+    border-radius: 3px;
+}
+
+.history-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(102, 126, 234, 0.7);
+}

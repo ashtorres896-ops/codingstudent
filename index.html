@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kyshem's Advanced Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="calculator">
+            <div class="display">
+                <input type="text" id="display" class="display-input" readonly value="0">
+                <div class="display-memory" id="memoryDisplay"></div>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="basic">Basic</button>
+                <button class="tab-btn" data-tab="scientific">Scientific</button>
+            </div>
+
+            <!-- Basic Calculator -->
+            <div id="basic" class="tab-content active">
+                <div class="button-grid">
+                    <button class="btn memory-btn" onclick="clearMemory()">MC</button>
+                    <button class="btn memory-btn" onclick="recallMemory()">MR</button>
+                    <button class="btn memory-btn" onclick="addToMemory()">M+</button>
+                    <button class="btn memory-btn" onclick="subtractFromMemory()">M-</button>
+
+                    <button class="btn clear-btn" onclick="clearDisplay()">C</button>
+                    <button class="btn clear-btn" onclick="deleteLast()">DEL</button>
+                    <button class="btn operator-btn" onclick="appendOperator('/')">&div;</button>
+                    <button class="btn operator-btn" onclick="appendOperator('*')">&times;</button>
+
+                    <button class="btn" onclick="appendNumber('7')">7</button>
+                    <button class="btn" onclick="appendNumber('8')">8</button>
+                    <button class="btn" onclick="appendNumber('9')">9</button>
+                    <button class="btn operator-btn" onclick="appendOperator('-')">-</button>
+
+                    <button class="btn" onclick="appendNumber('4')">4</button>
+                    <button class="btn" onclick="appendNumber('5')">5</button>
+                    <button class="btn" onclick="appendNumber('6')">6</button>
+                    <button class="btn operator-btn" onclick="appendOperator('+')">+</button>
+
+                    <button class="btn" onclick="appendNumber('1')">1</button>
+                    <button class="btn" onclick="appendNumber('2')">2</button>
+                    <button class="btn" onclick="appendNumber('3')">3</button>
+                    <button class="btn operator-btn" onclick="appendNumber('.')">..</button>
+
+                    <button class="btn" onclick="appendNumber('0')">0</button>
+                    <button class="btn" onclick="toggleSign()">+/-</button>
+                    <button class="btn operator-btn" onclick="appendOperator('%')">%</button>
+                    <button class="btn equals-btn" onclick="calculate()">=</button>
+                </div>
+            </div>
+
+            <!-- Scientific Calculator -->
+            <div id="scientific" class="tab-content">
+                <div class="button-grid">
+                    <button class="btn function-btn" onclick="scientificFunction('sin')">sin</button>
+                    <button class="btn function-btn" onclick="scientificFunction('cos')">cos</button>
+                    <button class="btn function-btn" onclick="scientificFunction('tan')">tan</button>
+                    <button class="btn function-btn" onclick="toggleDegRad()" id="degRadBtn">DEG</button>
+
+                    <button class="btn function-btn" onclick="scientificFunction('sqrt')">√</button>
+                    <button class="btn function-btn" onclick="scientificFunction('square')">x²</button>
+                    <button class="btn function-btn" onclick="scientificFunction('cube')">x³</button>
+                    <button class="btn function-btn" onclick="scientificFunction('reciprocal')">1/x</button>
+
+                    <button class="btn function-btn" onclick="scientificFunction('log')">log</button>
+                    <button class="btn function-btn" onclick="scientificFunction('ln')">ln</button>
+                    <button class="btn function-btn" onclick="scientificFunction('exp')">e^x</button>
+                    <button class="btn function-btn" onclick="scientificFunction('factorial')">n!</button>
+
+                    <button class="btn" onclick="appendNumber('π')">π</button>
+                    <button class="btn" onclick="appendNumber('e')">e</button>
+                    <button class="btn operator-btn" onclick="appendOperator('^')">x^y</button>
+                    <button class="btn equals-btn" onclick="calculate()">=</button>
+                </div>
+            </div>
+
+            <div class="history">
+                <h3>History</h3>
+                <div id="historyList" class="history-list"></div>
+                <button class="btn clear-btn" onclick="clearHistory()">Clear History</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
