@@ -4,16 +4,16 @@ import * as THREE from 'three';
 const $ = id => document.getElementById(id);
 
 const LEVELS = [
- {name:"The Forgotten Dungeon",diff:"EASY",topic:"Power Rule",story:"The first seal responds to the basic power rule.",q:"f(x) = x⁴",hint:"Bring the exponent down, then subtract 1 from the exponent.",answers:["4x^3","4*x^3"]},
- {name:"The Lost Library",diff:"EASY",topic:"Polynomial Rules",story:"Differentiate each term separately. Constants disappear.",q:"f(x) = 5x³ − 2x + 7",hint:"Differentiate 5x³ and −2x separately. The derivative of 7 is zero.",answers:["15x^2-2","15*x^2-2"]},
- {name:"The Alchemist's Laboratory",diff:"MEDIUM",topic:"Trigonometric Derivatives",story:"The symbols on this door are governed by sine and cosine.",q:"f(x) = 3 sin(x) + 2 cos(x)",hint:"(sin x)' = cos x and (cos x)' = −sin x.",answers:["3cos(x)-2sin(x)","3cosx-2sinx","3*cos(x)-2*sin(x)"]},
- {name:"The Clockwork Chamber",diff:"MEDIUM",topic:"Exponential & Logarithmic",story:"Use the derivative rules for eˣ and ln(x).",q:"f(x) = eˣ + 4 ln(x)",hint:"(eˣ)' = eˣ and (ln x)' = 1/x.",answers:["e^x+4/x","e^x+4x^-1","e^x+4*x^-1"]},
- {name:"The Overgrown Garden",diff:"MEDIUM",topic:"Product Rule",story:"Two functions change together. Apply the product rule.",q:"f(x) = (x² + 3)(2x − 1)",hint:"Use f'g + fg', or expand first.",answers:["6x^2-2x+6","6*x^2-2*x+6"]},
- {name:"The Sunken Passage",diff:"HARD",topic:"Quotient Rule",story:"A divided function guards the sixth chamber.",q:"f(x) = (x² + 1) / x",hint:"Simplify first: x + 1/x. Then differentiate each term.",answers:["1-1/x^2","1-x^-2"]},
- {name:"The Celestial Observatory",diff:"HARD",topic:"Chain Rule",story:"A function is nested inside another function.",q:"f(x) = (3x² + 1)⁴",hint:"Differentiate the outside power, then multiply by the derivative of the inside.",answers:["24x(3x^2+1)^3","24*x*(3*x^2+1)^3","24*x*(3x^2+1)^3"]},
- {name:"The Engine Chamber",diff:"HARD",topic:"Trigonometric Chain Rule",story:"A trigonometric function hides a polynomial inside it.",q:"f(x) = sin(2x²)",hint:"The derivative of sin(u) is cos(u)·u'. Here u = 2x².",answers:["4xcos(2x^2)","4*x*cos(2*x^2)","4*x*cos(2x^2)"]},
- {name:"The Memory Vault",diff:"EXPERT",topic:"Product + Exponential",story:"Combine two changing functions to power the final gate.",q:"f(x) = x²eˣ",hint:"Use the product rule: (x²)'eˣ + x²(eˣ)'.",answers:["e^x(x^2+2x)","e^x*(x^2+2*x)","e^x*(2x+x^2)"]},
- {name:"The Final Gate",diff:"EXPERT",topic:"Logarithmic Chain Rule",story:"The final seal requires the logarithmic chain rule.",q:"f(x) = ln(x² + 4x)",hint:"For ln(u), the derivative is u'/u. Differentiate the inside first.",answers:["(2x+4)/(x^2+4x)","(2*x+4)/(x^2+4*x)","(2x+4)/(x*(x+4))"]}
+ {name:"The Forgotten Dungeon",diff:"EASY",topic:"Power Rule",chapter:"01 · THE PRISONER'S KEY",narrative:"The engine's first spark is trapped behind the dungeon bars. A rusted key lies somewhere in the cell, but the ward will only release it when the old derivative seal is restored.",story:"The first seal responds to the basic power rule.",q:"f(x) = x⁴",hint:"Bring the exponent down, then subtract 1 from the exponent.",answers:["4x^3","4*x^3"]},
+ {name:"The Lost Library",diff:"EASY",topic:"Polynomial Rules",chapter:"02 · THE LIBRARY THAT FORGOT",narrative:"The keeper has scattered three books from the engine's instruction manual. Return them to the proper order; the library's shelves remember the sequence even when its keeper does not.",story:"Differentiate each term separately. Constants disappear.",q:"f(x) = 5x³ − 2x + 7",hint:"Differentiate 5x³ and −2x separately. The derivative of 7 is zero.",answers:["15x^2-2","15*x^2-2"]},
+ {name:"The Alchemist's Laboratory",diff:"MEDIUM",topic:"Trigonometric Derivatives",chapter:"03 · THE ALCHEMIST'S LAST BREW",narrative:"A cooling cauldron holds the next engine shard. The alchemist left three reagents on the bench; combine every ingredient to rekindle the flame, then face the sine-and-cosine seal.",story:"The symbols on this door are governed by sine and cosine.",q:"f(x) = 3 sin(x) + 2 cos(x)",hint:"(sin x)' = cos x and (cos x)' = −sin x.",answers:["3cos(x)-2sin(x)","3cosx-2sinx","3*cos(x)-2*sin(x)"]},
+ {name:"The Clockwork Chamber",diff:"MEDIUM",topic:"Exponential & Logarithmic",chapter:"04 · THE CLOCK THAT LOST AN HOUR",narrative:"A giant clock is frozen one hour before midnight. Its three gears must each be turned the right number of quarter-turns, or the chamber resets. Find the rhythm that brings time back.",story:"Use the derivative rules for eˣ and ln(x).",q:"f(x) = eˣ + 4 ln(x)",hint:"(eˣ)' = eˣ and (ln x)' = 1/x.",answers:["e^x+4/x","e^x+4x^-1","e^x+4*x^-1"]},
+ {name:"The Overgrown Garden",diff:"MEDIUM",topic:"Product Rule",chapter:"05 · THE GARDEN BENEATH THE STONE",narrative:"The engine shard is tangled in sleeping roots. Wake each root and the garden will carry its light back to the central mechanism; no root should be left in the dark.",story:"Two functions change together. Apply the product rule.",q:"f(x) = (x² + 3)(2x − 1)",hint:"Use f'g + fg', or expand first.",answers:["6x^2-2x+6","6*x^2-2*x+6"]},
+ {name:"The Sunken Passage",diff:"HARD",topic:"Quotient Rule",chapter:"06 · THE FLOODED CAUSEWAY",narrative:"Water is rising through the passage. Cross the pressure plates from the far end toward the exit to open the sluice before the current sweeps the relic away.",story:"A divided function guards the sixth chamber.",q:"f(x) = (x² + 1) / x",hint:"Simplify first: x + 1/x. Then differentiate each term.",answers:["1-1/x^2","1-x^-2"]},
+ {name:"The Celestial Observatory",diff:"HARD",topic:"Chain Rule",chapter:"07 · THE BROKEN CONSTELLATION",narrative:"The observatory's star map has gone dark. Trace the constellation from its brightest point across the western sky to the eastern star, and the next shard will answer.",story:"A function is nested inside another function.",q:"f(x) = (3x² + 1)⁴",hint:"Differentiate the outside power, then multiply by the derivative of the inside.",answers:["24x(3x^2+1)^3","24*x*(3*x^2+1)^3","24*x*(3x^2+1)^3"]},
+ {name:"The Engine Chamber",diff:"HARD",topic:"Trigonometric Chain Rule",chapter:"08 · THE ENGINE'S THREE VALVES",narrative:"You have reached the engine itself, but its power is routed through three stubborn valves. Turn each valve to its marked quarter-turn position to redirect the current into the core.",story:"A trigonometric function hides a polynomial inside it.",q:"f(x) = sin(2x²)",hint:"The derivative of sin(u) is cos(u)·u'. Here u = 2x².",answers:["4xcos(2x^2)","4*x*cos(2*x^2)","4*x*cos(2x^2)"]},
+ {name:"The Memory Vault",diff:"EXPERT",topic:"Product + Exponential",chapter:"09 · THE MAKER'S MEMORY",narrative:"The maker's final memory is fragmented across three glyphs. Watch their light carefully, then repeat the exact pattern to learn why the engine was sealed away.",story:"Combine two changing functions to power the final gate.",q:"f(x) = x²eˣ",hint:"Use the product rule: (x²)'eˣ + x²(eˣ)'.",answers:["e^x(x^2+2x)","e^x*(x^2+2*x)","e^x*(2x+x^2)"]},
+ {name:"The Final Gate",diff:"EXPERT",topic:"Logarithmic Chain Rule",chapter:"10 · THE HEART OF THE ENGINE",narrative:"The engine is awake, but its final seal still holds the valley's light. Balance the three ancient seals, solve the last derivative, and send the engine's power back through the dimension.",story:"The final seal requires the logarithmic chain rule.",q:"f(x) = ln(x² + 4x)",hint:"For ln(u), the derivative is u'/u. Differentiate the inside first.",answers:["(2x+4)/(x^2+4x)","(2*x+4)/(x^2+4*x)","(2x+4)/(x*(x+4))"]}
 ];
 
 const CACHE_CODES = [
@@ -68,12 +68,12 @@ const ROOM_STYLES = [
 const ROOM_MECHANICS = [
  {type:'prison',name:'Prison lock',instruction:'The prison cell only opens when its three-digit derivative password is accepted.'},
  {type:'sequence',name:'Library book order',names:['VOLUME I','VOLUME II','VOLUME III'],sequence:[1,0,2],instruction:'Activate the books in order: VOLUME II → VOLUME I → VOLUME III.'},
- {type:'sequence',name:'Alchemy mixture',names:['BLUE VIAL','GREEN VIAL','AMBER VIAL'],sequence:[1,0,2],instruction:'Mix the ingredients in order: GREEN → BLUE → AMBER.'},
+ {type:'mixture',name:'Alchemy mixture',names:['BLUE VIAL','GREEN VIAL','AMBER VIAL'],instruction:'Add all three reagents to the cauldron. Any order works.'},
  {type:'gears',name:'Clockwork alignment',names:['LEFT GEAR','CENTER GEAR','RIGHT GEAR'],turns:[2,1,3],instruction:'Turn the LEFT gear twice, CENTER once, and RIGHT three times.'},
- {type:'sequence',name:'Garden root network',names:['LEFT ROOT','CENTER ROOT','RIGHT ROOT'],sequence:[1,2,0],instruction:'Wake the roots in order: CENTER → RIGHT → LEFT.'},
+ {type:'roots',name:'Garden root network',names:['LEFT ROOT','CENTER ROOT','RIGHT ROOT'],instruction:'Wake all three roots. Each one will glow when it is alive.'},
  {type:'pressure',name:'Sunken pressure plates',names:['WEST PLATE','CENTER PLATE','EAST PLATE'],sequence:[2,1,0],instruction:'Step on the plates in order: EAST → CENTER → WEST.'},
- {type:'sequence',name:'Observatory constellation',names:['WEST STAR','ZENITH STAR','EAST STAR'],sequence:[1,0,2],instruction:'Connect the stars in order: ZENITH → WEST → EAST.'},
- {type:'sequence',name:'Engine valve routing',names:['LEFT VALVE','CENTER VALVE','RIGHT VALVE'],sequence:[2,0,1],instruction:'Route the power in order: RIGHT VALVE → LEFT VALVE → CENTER VALVE.'},
+ {type:'constellation',name:'Observatory constellation',names:['WEST STAR','ZENITH STAR','EAST STAR'],sequence:[1,0,2],instruction:'Trace the constellation by connecting ZENITH → WEST → EAST.'},
+ {type:'valves',name:'Engine valve routing',names:['LEFT VALVE','CENTER VALVE','RIGHT VALVE'],turns:[1,3,2],instruction:'Turn LEFT once, CENTER three times, and RIGHT twice to route the power.'},
  {type:'memory',name:'Memory glyph sequence',names:['MOON GLYPH','SUN GLYPH','STAR GLYPH'],sequence:[2,0,1],instruction:'Activate a glyph to reveal the pattern, then repeat it: STAR → MOON → SUN.'},
  {type:'sequence',name:'Final triune seals',names:['FIRST SEAL','SECOND SEAL','THIRD SEAL'],sequence:[0,2,1],instruction:'Balance the final gate by activating the FIRST, THIRD, then SECOND seal.'}
 ];
@@ -93,12 +93,13 @@ const MUSIC_THEMES = [
 
 const STORY_PAGES = [
  {chapter:"PROLOGUE · THE FRACTURE",title:"THE ENGINE FELL SILENT",text:"Beneath the castle, an ancient engine once kept the valley in balance. Its maker, a master of calculus, sealed its power inside ten chambers. When the engine cracked, the gates locked—and the valley began to change."},
- {chapter:"YOUR MISSION · THE TEN CHAMBERS",title:"FOLLOW THE DERIVATIVE",text:"You are the maker's last apprentice. Search each chamber for two hidden relics, then complete its unique mechanism: order books or potions, turn gears, wake roots, cross pressure plates, align stars, route valves, repeat a glyph pattern, or balance the final triune seals. Differentiate and evaluate the three keypad functions; their ordered results form a three-digit password. In the prison, that code physically lifts the bars."},
+ {chapter:"YOUR MISSION · THE TEN CHAMBERS",title:"FOLLOW THE DERIVATIVE",text:"You are the maker's last apprentice. Search each chamber for two relics, guided by their glowing beacons, then master its unique challenge: order books, gather ingredients, turn gears, awaken roots, cross pressure plates, trace a constellation, route valves, repeat a glyph pattern, or balance the final seals. Differentiate and evaluate the three keypad functions; their ordered results form a three-digit password. In the prison, that code physically lifts the bars."},
  {chapter:"THE WAY OUT · HOW TO PLAY",title:"RESTORE THE SEALS",text:"Complete the room mechanism, solve its derivative password, and collect the cache relic. Then find the terminal, solve the chamber's final derivative, and cross the opened gate. Do this in all ten chambers to restart the engine. Desktop: WASD or arrows to move, mouse to look, E to interact. Phone/tablet: joystick, drag to look, USE to interact. Hints are available."}
 ];
 
 const mainMenu = $('mainMenu');
 const storyScreen = $('storyScreen');
+const levelStoryScreen = $('levelStoryScreen');
 const infoScreen = $('infoScreen');
 const puzzleScreen = $('puzzleScreen');
 const codeScreen = $('codeScreen');
@@ -156,9 +157,11 @@ let terminal = null;
 let cacheLidPivot = null;
 let cacheGlow = null;
 let secretRelic = null;
+let relicBeacons = [];
 let targets = [];
 let decor = [];
 let mechanicTargets = [];
+let mechanicLinks = [];
 let mechanicStep = 0;
 let gearTurns = [0,0,0];
 let pressureContact = null;
@@ -173,6 +176,7 @@ let puzzleOpen = false;
 let codeOpen = false;
 let cacheUnlocked = false;
 let started = false;
+let levelStoryOpen = false;
 let won = false;
 
 const clock = new THREE.Clock();
@@ -581,6 +585,7 @@ function label(text,x,y,z,color) {
  s.position.set(x,y,z);
  s.scale.set(4.2,1,1);
  room.add(s);
+ return s;
 }
 
 function buildRoom() {
@@ -609,6 +614,8 @@ function buildRoom() {
  targets = [];
  decor = [];
  mechanicTargets = [];
+ mechanicLinks = [];
+ relicBeacons = [];
  mechanicStep = 0;
  gearTurns = [0,0,0];
  pressureContact = null;
@@ -826,6 +833,15 @@ function buildRoom() {
     room.add(light);
     torchLights.push(light);
    }
+  }
+ });
+
+ relicBeacons.forEach((beacon,index) => {
+  if(!beacon?.visible) return;
+  const ring = beacon.children[1];
+  if(ring) {
+   const pulse = 1+Math.sin(t*2.7+index)*.13;
+   ring.scale.setScalar(pulse);
   }
  });
 
@@ -1304,12 +1320,12 @@ function buildRoom() {
    const x = -4+i*4;
    const valve = mesh(
     new THREE.TorusGeometry(.38,.09,8,12),
-    brassMat,
+    material(0x9b7541,0,.4,.64),
     x,1.45,2.8
    );
    const handle = mesh(
     new THREE.BoxGeometry(.1,.76,.14),
-    ironMat,
+    material(0x51483a,0,.55,.72),
     x,1.45,2.8
    );
    handle.userData.valveIndex = i;
@@ -1430,8 +1446,39 @@ function buildRoom() {
  cacheGlow.position.set(cacheX,1.05,cacheZ);
  room.add(cacheGlow);
 
- // Collectibles are tucked into scenery rather than displayed on plinths.
+ // Bright beacons make the relics easy to spot throughout each chamber.
  const chosen = RELIC_SPOTS[levelIndex];
+ const addRelicBeacon = (x,z,index) => {
+  const beacon = new THREE.Group();
+  beacon.position.set(x,0,z);
+  room.add(beacon);
+  const glow = new THREE.Mesh(
+   new THREE.CylinderGeometry(.13,.3,4,10,1,true),
+   new THREE.MeshBasicMaterial({
+    color:accent,
+    transparent:true,
+    opacity:.2,
+    side:THREE.DoubleSide,
+    depthWrite:false
+   })
+  );
+  glow.position.y=2.15;
+  beacon.add(glow);
+  const ring = new THREE.Mesh(
+   new THREE.TorusGeometry(.38,.045,8,24),
+   new THREE.MeshBasicMaterial({color:accent})
+  );
+  ring.rotation.x=Math.PI/2;
+  ring.position.y=4.25;
+  beacon.add(ring);
+  const light = new THREE.PointLight(accent,1.8,5);
+  light.position.y=3.1;
+  beacon.add(light);
+  const marker = label(`RELIC ${index+1}`,0,4.65,0,'#ffe09b');
+  beacon.add(marker);
+  relicBeacons[index]=beacon;
+  return beacon;
+ };
 
  const keyShape = new THREE.Shape();
  keyShape.moveTo(-.02,.12);
@@ -1508,6 +1555,7 @@ function buildRoom() {
  ];
 
  chosen.forEach((p,i) => {
+  addRelicBeacon(p[0],p[2],i);
   const r = mesh(
    shapes[i],
    material(colors[i],0,.82,.22),
@@ -1538,6 +1586,8 @@ function buildRoom() {
   baseY:1.04
  };
  secretRelic.visible = false;
+ addRelicBeacon(cacheX,cacheZ,2);
+ relicBeacons[2].visible = false;
 
  targets.push(terminal);
 
@@ -1588,7 +1638,7 @@ function buildRoom() {
  setRoomMusic(levelIndex);
 
  promptEl.textContent =
- 'Find two hidden relics, complete this chamber’s mechanism, solve the derivative password, then search for the cache.';
+ 'Follow the glowing relic beacons, complete this chamber’s unique challenge, and restore its derivative seal.';
 }
 
 function normalize(s) {
@@ -1647,6 +1697,7 @@ function submitCacheCode() {
   cacheLidPivot.userData.opening = true;
   cacheGlow.intensity = 2.4;
   secretRelic.visible = true;
+  relicBeacons[2].visible = true;
   targets.push(secretRelic);
   if(levelIndex===0) {
    prisonOpen = true;
@@ -1662,7 +1713,7 @@ function submitCacheCode() {
   $('codeFeedback').style.color = '#72ffb0';
   updateHUD();
   promptEl.textContent =
-   'The chest is open. Search the chamber for the hidden relic.';
+   'The chest is open. Follow the third relic beacon to the cache.';
   showToast(levelIndex===0
    ? 'Derivative code accepted — prison bars lifted!'
    : 'Derivative code accepted — cache unlocked!');
@@ -1802,9 +1853,20 @@ function showMemoryPattern() {
 function resetRoomMechanic() {
  mechanicStep = 0;
  gearTurns = [0,0,0];
+ mechanicLinks.forEach(link => {
+  room.remove(link);
+  link.geometry.dispose();
+  link.material.dispose();
+ });
+ mechanicLinks = [];
  for(const target of mechanicTargets) {
   target.visible = true;
   delete target.userData.aligned;
+  delete target.userData.used;
+  if(['roots','valves'].includes(ROOM_MECHANICS[levelIndex].type)) {
+   target.material.emissive.setHex(0x000000);
+   target.material.emissiveIntensity=.8;
+  }
   if(target.userData.assembly) {
    target.userData.assembly.rotation.z = 0;
   }
@@ -1855,6 +1917,84 @@ function activateMechanicTarget(index) {
   return;
  }
 
+ if(mechanic.type==='mixture') {
+  if(target.userData.used) return;
+  target.userData.used = true;
+  target.material.color.setHex(0x71c78b);
+  target.material.emissive.setHex(0x2e7441);
+  target.material.emissiveIntensity = .8;
+  mechanicStep++;
+  playEffect('collect');
+  if(mechanicStep===mechanicTargets.length) finishRoomMechanic();
+  else showToast(`${target.userData.name} added to the cauldron (${mechanicStep}/3).`);
+  return;
+ }
+
+ if(mechanic.type==='roots') {
+  if(target.userData.aligned) return;
+  target.userData.aligned = true;
+  target.material.emissive.setHex(0x68ff99);
+  target.material.emissiveIntensity = 1.4;
+  playEffect('collect');
+  if(mechanicTargets.every(item=>item.userData.aligned)) finishRoomMechanic();
+  else showToast(`${target.userData.name} awakens. ${mechanicTargets.filter(item=>item.userData.aligned).length}/3 roots alive.`);
+  return;
+ }
+
+ if(mechanic.type==='valves') {
+  if(target.userData.aligned) {
+   toast(`${target.userData.name} is already in position.`);
+   return;
+  }
+  gearTurns[index]++;
+  target.rotation.z += Math.PI/2;
+  target.userData.handle.rotation.z += Math.PI/2;
+  if(gearTurns[index]===mechanic.turns[index]) {
+   target.userData.aligned = true;
+   target.material.emissive.setHex(0x68ff99);
+   target.material.emissiveIntensity = 1.4;
+   playEffect('collect');
+   if(mechanicTargets.every(item=>item.userData.aligned)) finishRoomMechanic();
+   else showToast(`${target.userData.name} is routed.`);
+  } else if(gearTurns[index]>mechanic.turns[index]) {
+   showToast(`${target.userData.name} is over-turned. All valves reset.`);
+   resetRoomMechanic();
+   playEffect('denied');
+  } else {
+   playEffect('collect');
+   showToast(`${target.userData.name}: ${gearTurns[index]} turn${gearTurns[index]===1?'':'s'} complete.`);
+  }
+  return;
+ }
+
+ if(mechanic.type==='constellation') {
+  const expected = mechanic.sequence[mechanicStep];
+  if(index!==expected) {
+   resetRoomMechanic();
+   playEffect('denied');
+   showToast(`The star path broke. Trace the constellation again: ${mechanic.instruction}`);
+   return;
+  }
+  if(mechanicStep>0) {
+   const previous = mechanicTargets[mechanic.sequence[mechanicStep-1]];
+   const geometry = new THREE.BufferGeometry().setFromPoints([
+    previous.position.clone(),
+    target.position.clone()
+   ]);
+   const link = new THREE.Line(
+    geometry,
+    new THREE.LineBasicMaterial({color:ACCENTS[levelIndex]})
+   );
+   room.add(link);
+   mechanicLinks.push(link);
+  }
+  mechanicStep++;
+  playEffect('collect');
+  if(mechanicStep===mechanic.sequence.length) finishRoomMechanic();
+  else showToast(`${target.userData.name} connected (${mechanicStep}/${mechanic.sequence.length}).`);
+  return;
+ }
+
  const expected = mechanic.sequence[mechanicStep];
  if(index!==expected) {
   resetRoomMechanic();
@@ -1883,7 +2023,7 @@ function activateMechanicTarget(index) {
 }
 
 function interact() {
- if(!started||puzzleOpen||codeOpen) return;
+ if(!started||puzzleOpen||codeOpen||levelStoryOpen) return;
 
  const origin = camera.position.clone();
  const dir = new THREE.Vector3();
@@ -1918,6 +2058,9 @@ function interact() {
 
   collected.add(id);
   obj.visible = false;
+  if(relicBeacons[obj.userData.index]) {
+   relicBeacons[obj.userData.index].visible = false;
+  }
   playEffect('collect');
 
   updateHUD();
@@ -2061,6 +2204,7 @@ function movePlayer(dt) {
   !started||
   puzzleOpen||
   codeOpen||
+  levelStoryOpen||
   !mainMenu.classList.contains('hidden')
  ) return;
 
@@ -2144,7 +2288,7 @@ function movePlayer(dt) {
 // Interaction prompt
 
 function updatePrompt() {
- if(!started||puzzleOpen||codeOpen) return;
+ if(!started||puzzleOpen||codeOpen||levelStoryOpen) return;
 
  const origin = camera.position.clone();
  const dir = new THREE.Vector3();
@@ -2177,7 +2321,7 @@ function updatePrompt() {
    promptEl.textContent = collected.size===3
     ? `${touchControlsAvailable?'Tap USE':'Press E'} to activate the derivative terminal`
     : cacheUnlocked
-     ? 'Search the chamber for the relic released by the derivative code.'
+     ? 'Follow the third relic beacon to the opened cache.'
      : 'Find two relics and enter the derivative password at the keypad.';
   }
 
@@ -2191,9 +2335,9 @@ function updatePrompt() {
 
  } else {
   promptEl.textContent = collected.size<2
-   ? `Search for two hidden relics (${collected.size}/2), then find the derivative keypad.`
+   ? `Follow the relic beacons (${collected.size}/2 found), then complete the chamber challenge.`
    : cacheUnlocked
-    ? 'The chest is open. Search the chamber for the hidden relic.'
+    ? 'Follow the third relic beacon to the opened cache.'
     : !mechanicSolved
      ? `Two relics found. Complete the ${ROOM_MECHANICS[levelIndex].name} before using the keypad.`
      : 'Two relics found. Find the keypad and solve its derivative password.';
@@ -2218,11 +2362,36 @@ function nextLevel() {
  levelIndex++;
  playEffect('transition');
  buildRoom();
-
- showToast(
-  `Chamber ${levelIndex+1}: ${LEVELS[levelIndex].topic}`
- );
+ showLevelIntro();
 }
+
+function showLevelIntro() {
+ const level = LEVELS[levelIndex];
+ const mechanic = ROOM_MECHANICS[levelIndex];
+ levelStoryOpen = true;
+ document.exitPointerLock?.();
+ $('mobileControls').classList.add('hidden');
+ $('levelStoryChapter').textContent = level.chapter;
+ $('levelStoryTitle').textContent = level.name.toUpperCase();
+ $('levelStoryText').textContent = level.narrative;
+ $('levelStoryObjective').textContent = mechanic.type==='prison'
+  ? `Find two relics and solve the derivative keypad. Its code lifts the prison bars and opens the cache; collect the third relic, then solve the final derivative seal.`
+  : `${mechanic.instruction} Find two relics, complete this room's mechanic, solve the derivative keypad for the third relic, then solve the final derivative seal.`;
+ levelStoryScreen.classList.remove('hidden');
+}
+
+function enterCurrentLevel() {
+ levelStoryOpen = false;
+ levelStoryScreen.classList.add('hidden');
+ if(!started) return;
+ $('mobileControls').classList.remove('hidden');
+ if(matchMedia('(pointer: fine)').matches) {
+  renderer.domElement.requestPointerLock?.();
+ }
+ showToast(`Chamber ${levelIndex+1}: ${LEVELS[levelIndex].topic}`);
+}
+
+$('enterLevelBtn').onclick = enterCurrentLevel;
 
 function startAt(index) {
  levelIndex = index;
@@ -2237,10 +2406,7 @@ function startAt(index) {
 
  buildRoom();
  ensureAudio();
-
- if(matchMedia('(pointer: fine)').matches) {
-  renderer.domElement.requestPointerLock?.();
- }
+ showLevelIntro();
 }
 
 // Information screens
@@ -2300,10 +2466,11 @@ $('howBtn').onclick = () => {
   <p><b>Touchscreen:</b> use the joystick to move, drag across the
   scene to look around, and tap USE to collect/use.</p>
   <h3>YOUR OBJECTIVE</h3>
-  <p>Find two hidden relics and solve the chamber's unique
-  mechanism before using the derivative keypad. Each room uses
-  different controls: books, vials, gears, roots, pressure plates,
-  stars, valves, glyphs, or final seals. Differentiate and evaluate
+  <p>Follow the glowing relic beacons to find two relics. Then solve the chamber's unique
+  mechanism before using the derivative keypad. Challenges include
+  ordering books, gathering ingredients, turning gears, awakening roots,
+  crossing pressure plates, tracing stars, routing valves, and repeating
+  glyphs. Differentiate and evaluate
   the keypad's three functions;
   enter the results in order as a three-digit password to
   open the hidden chest. The prison bars stay closed until
@@ -2312,9 +2479,8 @@ $('howBtn').onclick = () => {
   the doorway.</p>
   <h3>IMPORTANT</h3>
   <p>Look directly at an object with the crosshair before
-  pressing E. Hints are available for both the password and
-  terminal. Relics are small and have no glow markers, so
-  search the scenery carefully.</p>`
+  pressing E. Relic beacons make collectibles easy to spot.
+  Hints are available for both the password and terminal.</p>`
  );
 };
 
@@ -2366,6 +2532,7 @@ $('returnMenu').onclick = () => {
  endScreen.classList.add('hidden');
  mainMenu.classList.remove('hidden');
  started = false;
+ levelStoryOpen = false;
  $('mobileControls').classList.add('hidden');
 };
 

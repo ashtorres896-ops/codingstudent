@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#100d09">
-  <meta name="description" content="Find hidden relics, solve derivative passwords, and escape ten torchlit medieval calculus chambers.">
+  <meta name="description" content="Follow glowing relic beacons, discover ten chamber stories, solve varied puzzles and derivative seals in a torchlit calculus escape adventure.">
   <title>Derivative Dimension — Medieval 3D Escape Room</title>
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
@@ -45,7 +45,7 @@
   </aside>
 
   <div id="crosshair" aria-hidden="true"><i></i><i></i></div>
-  <p id="prompt">Find two hidden relics, solve the derivative password at the keypad, then search for the cache.</p>
+  <p id="prompt">Follow the relic beacons, master this chamber's unique challenge, and restore its derivative seal.</p>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <div id="mobileControls" class="hidden" aria-label="Touch controls">
@@ -81,13 +81,30 @@
     </div>
   </section>
 
+  <section id="levelStoryScreen" class="screen hidden" aria-modal="true" role="dialog">
+    <div class="dialog-card story-card level-story-card">
+      <span id="levelStoryChapter" class="eyebrow">CHAMBER 01</span>
+      <div class="title-mark">∂</div>
+      <h2 id="levelStoryTitle">THE FORGOTTEN DUNGEON</h2>
+      <p id="levelStoryText" class="story-text"></p>
+      <div class="level-objective">
+        <span class="panel-label">YOUR CHALLENGE</span>
+        <p id="levelStoryObjective"></p>
+      </div>
+      <div class="story-actions level-story-actions">
+        <span class="level-story-note">Relic beacons point the way.</span>
+        <button id="enterLevelBtn" class="primary-button" type="button">ENTER CHAMBER <span>↗</span></button>
+      </div>
+    </div>
+  </section>
+
   <section id="mainMenu" class="screen hidden">
     <div class="menu-card">
       <div class="eyebrow"><span class="eyebrow-line"></span> A CALCULUS ESCAPE ADVENTURE</div>
       <div class="title-mark">∂</div>
       <h2>DERIVATIVE<br><em>DIMENSION</em></h2>
       <p class="menu-lede">Ten chambers. Thirty lost relics. One way out.</p>
-      <p class="menu-copy">Each chamber hides relics behind a different mechanism. Solve its derivative password to unlock the cache, then conquer the final derivative seal to escape.</p>
+      <p class="menu-copy">Every chamber has its own story and challenge. Follow the relic beacons, solve its derivative password, then restore the final seal to escape.</p>
       <div class="menu-actions">
         <button id="playBtn" class="primary-button">ENTER THE DIMENSION <span>↗</span></button>
         <button id="levelBtn" class="secondary-button">CHOOSE A CHAMBER</button>

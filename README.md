@@ -40,9 +40,12 @@ doesn't need downloaded art assets.
 The layout and touch controls adapt to smaller screens. On a touchscreen
 computer, keyboard and mouse controls remain available too.
 
-Find two small, unmarked relics in each chamber, then complete its room-specific mechanism before using the keypad. The prison bars physically block the cells until the derivative password opens them. Other chambers require ordering books or potions, aligning gears, activating roots, stepping on pressure plates, connecting stars, routing valves, repeating a glyph pattern, or balancing the final triune seals. Differentiate and evaluate the keypad's three functions, then enter the results in order as a three-digit password to open the hidden cache. Collect the final relic and solve the chamber's derivative seal to escape. Hints are available for both puzzles.
+Each of the ten chambers opens with its own story and objective. Glowing beacons make the relics easy to spot. Challenges are deliberately varied: order library books, add alchemy ingredients in any order, align gears by turning them the correct number of times, awaken roots, cross pressure plates in sequence, trace a constellation, route each engine valve to its own position, repeat a memory glyph pattern, and balance the final seals. The first chamber's keypad lifts the prison bars.
 
-The opening prologue explains the story and controls one chapter at a time.
-Each chamber has its own palette, scenery, and musical motif. Background
+Find two relics and complete the chamber challenge to use its derivative keypad. Differentiate and evaluate the keypad's three functions, then enter the results in order as a three-digit password to open the cache. Collect its relic, solve the chamber's final derivative seal, and continue. Hints are available for both derivative puzzles.
+
+The opening prologue explains the world and controls; each chamber then
+introduces its own story and challenge before play begins. Every room also has
+its own palette, scenery, and musical motif. Background
 ambience, footsteps, relic pickups, keypad unlocks, and opened seals are
 generated in-browser with Web Audio; no audio files are downloaded.

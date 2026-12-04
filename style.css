@@ -246,6 +246,11 @@ kbd {
 .story-actions .secondary-button:disabled { opacity: .35; cursor: not-allowed; }
 .story-skip { display: block; margin: 17px auto 0; padding: 6px; border: 0; background: none; color: #b29d7c; font: 8px "DM Mono", monospace; letter-spacing: .1em; cursor: pointer; }
 .story-skip:hover { color: var(--gold); }
+.level-objective { margin-top: 20px; padding: 14px 16px; border: 1px solid var(--line); background: rgba(111,80,43,.12); }
+.level-objective p { margin: 8px 0 0; color: #e0d1b6; font: 11px/1.7 "DM Mono", monospace; }
+.level-story-actions { align-items: center; }
+.level-story-actions .primary-button { min-width: 190px; }
+.level-story-note { color: #b29d7c; font: 9px "DM Mono", monospace; letter-spacing: .06em; }
 
 #mainMenu {
   justify-content: flex-start;
@@ -455,6 +460,8 @@ kbd {
   .dialog-card { padding: 30px 22px 26px; }
   .story-card { padding-top: 26px; }
   .story-text { min-height: 0; font-size: 12px; }
+  .level-story-actions { align-items: stretch; flex-direction: column; }
+  .level-story-note { text-align: center; }
 }
 
 @media (max-width: 430px) {
