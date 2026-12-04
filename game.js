@@ -52,11 +52,45 @@ const ACCENTS = [
  0x658b96,0x897ca3,0xb56d43,0x968264,0xd3ad62
 ];
 
+const ROOM_STYLES = [
+ {background:0x171b21,fog:.022,stone:0x8992a0,floor:0x776b5b,light:0x89a6c4,flame:0x8fc7ed},
+ {background:0x1c1510,fog:.013,stone:0x97836a,floor:0x987044,light:0xffc078,flame:0xe49e58},
+ {background:0x12201f,fog:.018,stone:0x8da69d,floor:0x658078,light:0x83d7ca,flame:0x68d8c8},
+ {background:0x23170e,fog:.014,stone:0xa58a69,floor:0x80613e,light:0xffac58,flame:0xffa64f},
+ {background:0x152014,fog:.021,stone:0x90a085,floor:0x6f8053,light:0xb1d87d,flame:0xa4cc66},
+ {background:0x102026,fog:.025,stone:0x799aa0,floor:0x557c83,light:0x72bad6,flame:0x74d0e8},
+ {background:0x18152b,fog:.015,stone:0x9490ae,floor:0x6c678d,light:0xa79bfa,flame:0x9796ff},
+ {background:0x24130f,fog:.02,stone:0x9c8170,floor:0x76504b,light:0xef7250,flame:0xff754f},
+ {background:0x191521,fog:.018,stone:0xaaa19c,floor:0x756f7e,light:0x9eb7d5,flame:0x8ea7d7},
+ {background:0x21190f,fog:.012,stone:0xaaa18a,floor:0x987c50,light:0xffd36f,flame:0xffce65}
+];
+
+const MUSIC_THEMES = [
+ {root:55,scale:[0,3,7,10],tempo:1700},
+ {root:65.41,scale:[0,2,5,7,9],tempo:1500},
+ {root:73.42,scale:[0,3,5,8,10],tempo:1350},
+ {root:61.74,scale:[0,2,4,7,9],tempo:1050},
+ {root:82.41,scale:[0,2,5,7,10],tempo:1800},
+ {root:49,scale:[0,3,5,7,10],tempo:1900},
+ {root:87.31,scale:[0,2,5,7,11],tempo:1250},
+ {root:46.25,scale:[0,1,5,7,8],tempo:850},
+ {root:58.27,scale:[0,3,5,8,10],tempo:1600},
+ {root:77.78,scale:[0,2,4,7,11],tempo:1150}
+];
+
+const STORY_PAGES = [
+ {chapter:"PROLOGUE · THE FRACTURE",title:"THE ENGINE FELL SILENT",text:"Beneath the castle, an ancient engine once kept the valley in balance. Its maker, a master of calculus, sealed its power inside ten chambers. When the engine cracked, the gates locked—and the valley began to change."},
+ {chapter:"YOUR MISSION · THE TEN CHAMBERS",title:"FOLLOW THE DERIVATIVE",text:"You are the maker's last apprentice. Search each chamber for two hidden relics. Find its keypad, differentiate and evaluate the three functions, then enter the results in order as a three-digit password. The code opens a cache with the final relic."},
+ {chapter:"THE WAY OUT · HOW TO PLAY",title:"RESTORE THE SEALS",text:"Collect all three relics, solve the chamber's final derivative, and cross the opened gate. Do this in all ten chambers to restart the engine. Desktop: WASD or arrows to move, mouse to look, E to interact. Phone/tablet: joystick, drag to look, USE to interact. Hints are available."}
+];
+
 const mainMenu = $('mainMenu');
+const storyScreen = $('storyScreen');
 const infoScreen = $('infoScreen');
 const puzzleScreen = $('puzzleScreen');
 const codeScreen = $('codeScreen');
 const endScreen = $('endScreen');
+const audioToggle = $('audioToggle');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x100e0b);
@@ -122,6 +156,15 @@ let won = false;
 const clock = new THREE.Clock();
 const keys = {};
 const mobileMove = new THREE.Vector2();
+let storyPage = 0;
+let audioContext = null;
+let musicBus = null;
+let effectsBus = null;
+let audioDrones = [];
+let musicTimer = null;
+let musicStep = 0;
+let audioEnabled = true;
+let footstepTimer = 0;
 let activeLookPointer = null;
 let lastLookX = 0;
 let lastLookY = 0;
@@ -257,6 +300,162 @@ function showToast(msg) {
  toast(msg);
 }
 
+function updateAudioToggle() {
+ audioToggle.textContent = audioEnabled ? 'SOUND: ON' : 'SOUND: OFF';
+ audioToggle.setAttribute('aria-pressed',String(audioEnabled));
+}
+
+function ensureAudio() {
+ if(!audioEnabled) return;
+
+ const AudioContextConstructor =
+  window.AudioContext||window.webkitAudioContext;
+
+ if(!AudioContextConstructor) {
+  audioEnabled = false;
+  audioToggle.disabled = true;
+  audioToggle.textContent = 'AUDIO UNAVAILABLE';
+  audioToggle.setAttribute('aria-pressed','false');
+  showToast('This browser does not support game audio.');
+  return;
+ }
+
+ if(!audioContext) {
+  audioContext = new AudioContextConstructor();
+  musicBus = audioContext.createGain();
+  effectsBus = audioContext.createGain();
+  musicBus.gain.value = .38;
+  effectsBus.gain.value = .55;
+  musicBus.connect(audioContext.destination);
+  effectsBus.connect(audioContext.destination);
+
+  for(const [ratio,volume] of [[.75,.075],[1.5,.025]]) {
+   const oscillator = audioContext.createOscillator();
+   const gain = audioContext.createGain();
+   oscillator.type = 'sine';
+   gain.gain.value = volume;
+   oscillator.connect(gain);
+   gain.connect(musicBus);
+   oscillator.start();
+   audioDrones.push({oscillator,gain,ratio});
+  }
+ }
+
+ if(audioContext.state==='suspended') {
+  audioContext.resume().catch(error => {
+   console.error('Unable to resume the game audio context.',error);
+   showToast('Audio could not start. Tap SOUND to try again.');
+  });
+ }
+
+ const now = audioContext.currentTime;
+ musicBus.gain.setTargetAtTime(.38,now,.08);
+ effectsBus.gain.setTargetAtTime(.55,now,.08);
+ setRoomMusic(levelIndex);
+ updateAudioToggle();
+}
+
+function setRoomMusic(index) {
+ if(!audioContext||!audioDrones.length) return;
+
+ const theme = MUSIC_THEMES[index];
+ const now = audioContext.currentTime;
+ audioDrones.forEach(voice => {
+  voice.oscillator.frequency.setTargetAtTime(
+   theme.root*voice.ratio,now,.8
+  );
+ });
+
+ if(musicTimer) clearInterval(musicTimer);
+ musicStep = 0;
+ playMusicNote();
+ musicTimer = setInterval(playMusicNote,theme.tempo);
+}
+
+function playMusicNote() {
+ if(!audioEnabled||!audioContext||!musicBus) return;
+
+ const theme = MUSIC_THEMES[levelIndex];
+ const pattern = [0,2,1,3,2,1];
+ const semitone = theme.scale[pattern[musicStep%pattern.length]%theme.scale.length];
+ const octave = musicStep%6===5 ? 12 : 0;
+ const start = audioContext.currentTime;
+ const oscillator = audioContext.createOscillator();
+ const envelope = audioContext.createGain();
+ const filter = audioContext.createBiquadFilter();
+
+ oscillator.type = 'sine';
+ oscillator.frequency.setValueAtTime(
+  theme.root*2**((12+semitone+octave)/12),start
+ );
+ filter.type = 'lowpass';
+ filter.frequency.setValueAtTime(1100,start);
+ envelope.gain.setValueAtTime(.0001,start);
+ envelope.gain.exponentialRampToValueAtTime(.055,start+.12);
+ envelope.gain.exponentialRampToValueAtTime(.0001,start+1.4);
+ oscillator.connect(filter);
+ filter.connect(envelope);
+ envelope.connect(musicBus);
+ oscillator.start(start);
+ oscillator.stop(start+1.45);
+ musicStep++;
+}
+
+function playTone(frequency,start,duration,volume,waveform='sine') {
+ if(!audioEnabled||!audioContext||!effectsBus) return;
+
+ const oscillator = audioContext.createOscillator();
+ const envelope = audioContext.createGain();
+ oscillator.type = waveform;
+ oscillator.frequency.setValueAtTime(frequency,start);
+ envelope.gain.setValueAtTime(.0001,start);
+ envelope.gain.exponentialRampToValueAtTime(volume,start+.018);
+ envelope.gain.exponentialRampToValueAtTime(.0001,start+duration);
+ oscillator.connect(envelope);
+ envelope.connect(effectsBus);
+ oscillator.start(start);
+ oscillator.stop(start+duration+.03);
+}
+
+function playEffect(name) {
+ if(!audioEnabled||!audioContext||!effectsBus) return;
+
+ const patterns = {
+  collect:{notes:[740,988],gap:.075,duration:.11,volume:.085,waveform:'sine'},
+  unlock:{notes:[392,494,659,784],gap:.105,duration:.22,volume:.1,waveform:'triangle'},
+  seal:{notes:[330,440,554,784],gap:.13,duration:.3,volume:.11,waveform:'sine'},
+  denied:{notes:[185,155],gap:.12,duration:.16,volume:.07,waveform:'triangle'},
+  step:{notes:[82],gap:0,duration:.075,volume:.035,waveform:'triangle'},
+  transition:{notes:[523,659,784],gap:.12,duration:.22,volume:.08,waveform:'sine'}
+ };
+ const pattern = patterns[name];
+ if(!pattern) return;
+
+ const start = audioContext.currentTime;
+ pattern.notes.forEach((frequency,index) => {
+  playTone(
+   frequency,
+   start+index*pattern.gap,
+   pattern.duration,
+   pattern.volume,
+   pattern.waveform
+  );
+ });
+}
+
+audioToggle.onclick = () => {
+ audioEnabled = !audioEnabled;
+ if(audioEnabled) {
+  ensureAudio();
+ } else {
+  if(musicBus) musicBus.gain.setTargetAtTime(0,audioContext.currentTime,.08);
+  if(effectsBus) effectsBus.gain.setTargetAtTime(0,audioContext.currentTime,.08);
+  updateAudioToggle();
+ }
+};
+
+updateAudioToggle();
+
 function updateHUD() {
  const d = LEVELS[levelIndex];
  const n = collected.size;
@@ -390,30 +589,26 @@ function buildRoom() {
  cacheUnlocked = false;
 
  const accent = ACCENTS[levelIndex];
+ const style = ROOM_STYLES[levelIndex];
 
- const base = [
-  0x17120e,0x1a1611,0x1b1512,0x201710,
-  0x151710,0x11171a,0x171622,0x1b1511,
-  0x181510,0x21190f
- ][levelIndex];
-
- scene.background.set(base);
- scene.fog.color.set(base);
- roomLight.color.setHex(0xffbd78);
+ scene.background.set(style.background);
+ scene.fog.color.set(style.background);
+ scene.fog.density = style.fog;
+ roomLight.color.setHex(style.light);
 
  const stoneMat = new THREE.MeshStandardMaterial({
   map:stoneTexture,
   roughness:.96,
   bumpMap:isCoarsePointer ? null : stoneBumpTexture,
   bumpScale:.12,
-  color:0xb0a18a
+  color:style.stone
  });
  const floorMat = new THREE.MeshStandardMaterial({
   map:floorTexture,
   roughness:.92,
   bumpMap:isCoarsePointer ? null : floorBumpTexture,
   bumpScale:.08,
-  color:0xb0a18a
+  color:style.floor
  });
  const darkStoneMat = new THREE.MeshStandardMaterial({
   map:stoneMat.map,
@@ -443,8 +638,8 @@ function buildRoom() {
   roughness:.38
  });
  const flameMat = new THREE.MeshStandardMaterial({
-  color:0xff9c42,
-  emissive:0xd84913,
+  color:style.flame,
+  emissive:style.flame,
   emissiveIntensity:1.2,
   roughness:.45
  });
@@ -587,7 +782,7 @@ function buildRoom() {
    );
 
    if(side===(index%2 ? 1 : -1)) {
-    const light = new THREE.PointLight(0xff9a50,14,13);
+    const light = new THREE.PointLight(style.flame,14,13);
     light.position.set(side*9.25,3.1,z);
     light.userData.baseIntensity = 14;
     light.userData.phase = index*1.7;
@@ -628,6 +823,37 @@ function buildRoom() {
   );
   hub.rotation.z = Math.PI/2;
  };
+
+ if(levelIndex===0) {
+  const barMat = new THREE.MeshStandardMaterial({
+   color:0x4d565d,
+   metalness:.76,
+   roughness:.5
+  });
+  for(const side of [-1,1]) {
+   const centerX = side*6.5;
+   for(const z of [-4,3]) {
+    for(let i=-2;i<=2;i++) {
+     cube(.09,3.7,.09,centerX+i*.58,1.85,z,0x4d565d);
+    }
+    cube(3.1,.12,.12,centerX,3.65,z,0x4d565d);
+    cube(3.1,.12,.12,centerX,.1,z,0x4d565d);
+   }
+   for(const xOffset of [-1.5,1.5]) {
+    cube(.12,3.7,7,centerX+xOffset,1.85,-.5,0x4d565d);
+   }
+  }
+  mesh(
+   new THREE.TorusGeometry(.24,.055,8,18),
+   barMat,
+   -6.5,3.85,-4
+  ).rotation.x = Math.PI/2;
+  mesh(
+   new THREE.TorusGeometry(.24,.055,8,18),
+   barMat,
+   6.5,3.85,3
+  ).rotation.x = Math.PI/2;
+ }
 
  if(levelIndex===1) {
   const bookColors = [0x623d2b,0x35473d,0x7a5a32,0x544158];
@@ -771,6 +997,37 @@ function buildRoom() {
   );
  }
 
+ if(levelIndex===7) {
+  const pipeMat = new THREE.MeshStandardMaterial({
+   color:0x76513d,
+   metalness:.72,
+   roughness:.4
+  });
+  for(const side of [-1,1]) {
+   const pipe = mesh(
+    new THREE.CylinderGeometry(.22,.22,20,12),
+    pipeMat,
+    side*7.35,5.35,0
+   );
+   pipe.rotation.x = Math.PI/2;
+   for(const z of [-8,0,8]) {
+    mesh(
+     new THREE.TorusGeometry(.34,.055,8,16),
+     brassMat,
+     side*7.35,5.35,z
+    ).rotation.x = Math.PI/2;
+   }
+  }
+  for(const x of [-3.6,3.6]) {
+   texturedBox(.62,3.2,.62,x,1.6,-7.8,ironMat);
+   mesh(
+    new THREE.CylinderGeometry(.45,.45,.18,12),
+    brassMat,
+    x,3.3,-7.8
+   );
+  }
+ }
+
  if(levelIndex===8) {
   for(const side of [-1,1]) {
    for(const z of [-6,6]) {
@@ -782,6 +1039,36 @@ function buildRoom() {
      side*7.65,.91,z
     );
    }
+  }
+ }
+
+ if(levelIndex===9) {
+  const glassColors = [0x9b493c,0x4e7295];
+  for(const [i,x] of [-5.4,5.4].entries()) {
+   const pane = new THREE.MeshStandardMaterial({
+    color:glassColors[i],
+    emissive:glassColors[i],
+    emissiveIntensity:.24,
+    roughness:.3,
+    transparent:true,
+    opacity:.72,
+    side:THREE.DoubleSide
+   });
+   mesh(
+    new THREE.PlaneGeometry(2.4,3.7),
+    pane,
+    x,3.35,-14.05
+   );
+   cube(.1,4,.1,x-1.23,3.35,-13.98,0x8b703d);
+   cube(.1,4,.1,x+1.23,3.35,-13.98,0x8b703d);
+  }
+  for(const radius of [1.4,2.1,2.8]) {
+   const sealRing = mesh(
+    new THREE.TorusGeometry(radius,.045,8,64),
+    brassMat,
+    0,.08,-9.6
+   );
+   sealRing.rotation.x = Math.PI/2;
   }
  }
 
@@ -836,7 +1123,7 @@ function buildRoom() {
  );
  gearHub.rotation.x = Math.PI/2;
 
- const coreLight = new THREE.PointLight(0xffc477,2.5,9);
+ const coreLight = new THREE.PointLight(style.light,2.5,9);
  coreLight.position.set(0,3.8,5);
  room.add(coreLight);
 
@@ -1083,6 +1370,7 @@ function buildRoom() {
  }
 
  updateHUD();
+ setRoomMusic(levelIndex);
 
  promptEl.textContent =
  'Find two hidden relics, solve the derivative password at the keypad, then search for the cache.';
@@ -1140,6 +1428,7 @@ function submitCacheCode() {
   cacheGlow.intensity = 2.4;
   secretRelic.visible = true;
   targets.push(secretRelic);
+  playEffect('unlock');
   $('codeFeedback').textContent =
    'Correct! The derivative password unlocks the hidden cache.';
   $('codeFeedback').style.color = '#72ffb0';
@@ -1148,6 +1437,7 @@ function submitCacheCode() {
    'The chest is open. Search the chamber for the hidden relic.';
   showToast('Derivative code accepted — cache unlocked!');
  } else {
+  playEffect('denied');
   $('codeFeedback').textContent =
    'Wrong code. Differentiate and evaluate each line, then try again.';
   $('codeFeedback').style.color = '#ff9a9a';
@@ -1211,6 +1501,7 @@ function submitAnswer() {
   completed.add(levelIndex);
 
   door.userData.opening = true;
+  playEffect('seal');
 
   $('feedback').textContent =
   'CORRECT! The seal is powered and the exit is open.';
@@ -1225,6 +1516,7 @@ function submitAnswer() {
   showToast('Derivative solved — exit unlocked!');
 
  } else {
+  playEffect('denied');
   $('feedback').textContent =
   'Not quite. Review the rule or use a hint.';
 
@@ -1276,6 +1568,7 @@ function interact() {
 
   collected.add(id);
   obj.visible = false;
+  playEffect('collect');
 
   updateHUD();
 
@@ -1435,6 +1728,13 @@ function movePlayer(dt) {
 
  if(v.lengthSq()) {
   v.normalize().multiplyScalar(5*dt);
+  footstepTimer -= dt;
+  if(footstepTimer<=0) {
+   playEffect('step');
+   footstepTimer = .52;
+  }
+ } else {
+  footstepTimer = 0;
  }
 
  const nx = THREE.MathUtils.clamp(
@@ -1521,6 +1821,7 @@ function nextLevel() {
  }
 
  levelIndex++;
+ playEffect('transition');
  buildRoom();
 
  showToast(
@@ -1533,12 +1834,14 @@ function startAt(index) {
  started = true;
  won = false;
 
+ storyScreen.classList.add('hidden');
  mainMenu.classList.add('hidden');
  infoScreen.classList.add('hidden');
  endScreen.classList.add('hidden');
  $('mobileControls').classList.remove('hidden');
 
  buildRoom();
+ ensureAudio();
 
  if(matchMedia('(pointer: fine)').matches) {
   renderer.domElement.requestPointerLock?.();
@@ -1546,6 +1849,46 @@ function startAt(index) {
 }
 
 // Information screens
+
+function renderStoryPage() {
+ const page = STORY_PAGES[storyPage];
+ $('storyChapter').textContent = page.chapter;
+ $('storyTitle').textContent = page.title;
+ $('storyText').textContent = page.text;
+ $('storyProgress').style.width =
+  `${(storyPage+1)/STORY_PAGES.length*100}%`;
+ $('storyBack').disabled = storyPage===0;
+ $('storyContinue').textContent =
+  storyPage===STORY_PAGES.length-1
+   ? 'CONTINUE TO MENU'
+   : 'NEXT CHAPTER';
+}
+
+function continueToMenu() {
+ ensureAudio();
+ storyScreen.classList.add('hidden');
+ mainMenu.classList.remove('hidden');
+}
+
+renderStoryPage();
+
+$('storyBack').onclick = () => {
+ if(storyPage===0) return;
+ storyPage--;
+ renderStoryPage();
+};
+
+$('storyContinue').onclick = () => {
+ if(storyPage<STORY_PAGES.length-1) {
+  ensureAudio();
+  storyPage++;
+  renderStoryPage();
+ } else {
+  continueToMenu();
+ }
+};
+
+$('storySkip').onclick = continueToMenu;
 
 function showInfo(title,html) {
  $('infoTitle').textContent = title;
@@ -1616,6 +1959,7 @@ $('levelBtn').onclick = () => {
 };
 
 $('playBtn').onclick = () => {
+ ensureAudio();
  startAt(completed.size?Math.min(completed.size,9):0);
 };
 

@@ -18,6 +18,7 @@
 </head>
 <body>
   <main id="game" aria-label="Derivative Dimension game world"></main>
+  <button id="audioToggle" class="audio-toggle" type="button" aria-pressed="true">SOUND: ON</button>
 
   <header id="hud">
     <div class="hud-brand">
@@ -65,7 +66,22 @@
     <div><kbd>ESC</kbd> <span>Release mouse</span></div>
   </aside>
 
-  <section id="mainMenu" class="screen">
+  <section id="storyScreen" class="screen" aria-modal="true" role="dialog">
+    <div class="dialog-card story-card">
+      <span id="storyChapter" class="eyebrow">PROLOGUE · THE FRACTURE</span>
+      <div class="title-mark">∂</div>
+      <h2 id="storyTitle">THE ENGINE FELL SILENT</h2>
+      <p id="storyText" class="story-text"></p>
+      <div class="story-progress"><div id="storyProgress"></div></div>
+      <div class="story-actions">
+        <button id="storyBack" class="secondary-button" type="button">BACK</button>
+        <button id="storyContinue" class="primary-button" type="button">NEXT CHAPTER</button>
+      </div>
+      <button id="storySkip" class="story-skip" type="button">SKIP TO MENU</button>
+    </div>
+  </section>
+
+  <section id="mainMenu" class="screen hidden">
     <div class="menu-card">
       <div class="eyebrow"><span class="eyebrow-line"></span> A CALCULUS ESCAPE ADVENTURE</div>
       <div class="title-mark">∂</div>

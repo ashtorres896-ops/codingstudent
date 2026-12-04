@@ -1,6 +1,6 @@
 # Derivative Dimension
 
-A torchlit medieval first-person 3D calculus escape room with ten chambers, hidden relics, derivative-based password locks, procedural textures, and themed scenery.
+A torchlit medieval first-person 3D calculus escape room with an interactive prologue, original synthesized music and sound effects, ten distinct chambers, hidden relics, and derivative-based password locks.
 
 ## Files
 
@@ -18,8 +18,9 @@ doesn't need downloaded art assets.
 3. Install the Live Server extension if needed.
 4. Right-click `index.html` and choose **Open with Live Server** (or serve the
    folder from any static web host).
-5. Use a modern browser with WebGL enabled and an internet connection; Three.js
-   and the fonts load from CDNs.
+5. Use a modern browser with WebGL and Web Audio support plus an internet
+   connection; Three.js and the fonts load from CDNs. Audio begins after your
+   first click and can be toggled at any time.
 
 ## Controls
 
@@ -40,3 +41,8 @@ The layout and touch controls adapt to smaller screens. On a touchscreen
 computer, keyboard and mouse controls remain available too.
 
 Find two small, unmarked relics in each chamber. Locate the derivative keypad, differentiate and evaluate its three functions, then enter the results in order as a three-digit password to open the hidden cache. Collect the final relic and solve the chamber's derivative seal to escape. Hints are available for both puzzles.
+
+The opening prologue explains the story and controls one chapter at a time.
+Each chamber has its own palette, scenery, and musical motif. Background
+ambience, footsteps, relic pickups, keypad unlocks, and opened seals are
+generated in-browser with Web Audio; no audio files are downloaded.
