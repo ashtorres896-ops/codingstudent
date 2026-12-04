@@ -1,6 +1,6 @@
 # The Quiet Places
 
-A self-contained, first-person 3D escape-room story that runs in a modern browser. Explore three rooms, collect useful objects, read clues, solve riddles, and unlock the way forward.
+A first-person calculus escape-room game. Explore three atmospheric rooms, collect useful objects, and solve derivative challenges that introduce the power rule, product rule, and chain rule in order of difficulty.
 
 ## Run it
 
@@ -15,4 +15,4 @@ Open `index.html` in a browser, or serve this folder with a local static web ser
 - **J** — open your field notes
 - **Esc** — pause or close a dialog
 
-Progress is saved in browser storage when you enter a new room. Each room has a collectible, a written clue, and a riddle that unlocks its exit. Sound effects can be toggled from the top-right button.
+Each room has a collectible, a study note explaining the rule, and a derivative problem to unlock its exit. The second answer is rounded to two decimal places. Progress is saved in browser storage, and sound effects can be toggled from the top-right button.

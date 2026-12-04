@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10120f">
-  <title>The Quiet Places — First-person escape rooms</title>
+  <meta name="description" content="Explore three atmospheric escape rooms and master derivatives as the puzzles get harder.">
+  <title>The Quiet Places — A Derivative Adventure</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -12,7 +13,7 @@
 </head>
 <body>
   <main class="game-shell">
-    <canvas id="world" aria-label="First-person 3D escape room"></canvas>
+    <canvas id="world" aria-label="First-person calculus escape room"></canvas>
     <div class="vignette" aria-hidden="true"></div>
     <header class="hud">
       <a class="brand" href="#" aria-label="The Quiet Places home"><span class="brand-mark">Q</span><span>THE QUIET PLACES</span></a>
@@ -38,17 +39,17 @@
 
     <section class="screen intro-screen" id="introScreen">
       <div class="intro-copy">
-        <div class="kicker"><span class="rule"></span> A FIRST-PERSON PUZZLE ADVENTURE <span class="rule"></span></div>
+        <div class="kicker"><span class="rule"></span> A FIRST-PERSON CALCULUS ADVENTURE <span class="rule"></span></div>
         <h1>THE QUIET<br><em>PLACES</em></h1>
-        <p class="intro-story">The last train arrived with one passenger missing. You woke in a station that isn't on any map — and a voice on the old intercom knew your name.</p>
-        <p class="intro-sub">Three rooms. A trail of objects. One way home.</p>
+        <p class="intro-story">The station's great clock has stopped. Three rooms are frozen at different moments, and each door opens only when you work out how fast something changes. Restore the rules of calculus, restart the clock, and catch the last train.</p>
+        <p class="intro-sub">Three levels. Three derivative rules. One last train.</p>
         <button class="primary-button" id="startButton">ENTER THE STATION <span>↗</span></button>
         <div class="intro-foot"><span>WASD TO MOVE</span><i></i><span>MOUSE TO LOOK</span><i></i><span>E TO INTERACT</span></div>
       </div>
       <div class="intro-aside">
         <div class="story-stamp">FIELD<br>NOTES<br><span>NO. 001</span></div>
-        <p>“Some doors only open<br>when you remember<br>why you came.”</p>
-        <span class="aside-credit">A STORY ABOUT WHAT WE LEAVE BEHIND</span>
+        <p>“Change is the only thing<br>that tells you where<br>time is going.”</p>
+        <span class="aside-credit">A CALCULUS ADVENTURE THROUGH TIME</span>
       </div>
       <div class="corner-note">AN INTERACTIVE STORY <span>·</span> 03 ROOMS</div>
     </section>
@@ -71,7 +72,7 @@
         <h2 id="puzzleTitle"></h2>
         <p class="puzzle-prompt" id="puzzlePrompt"></p>
         <div class="answer-row">
-          <input id="answerInput" type="text" autocomplete="off" placeholder="Your answer..." aria-label="Your answer">
+          <input id="answerInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Derivative value" aria-label="Your derivative answer">
           <button class="primary-button" id="answerButton">TRY IT <span>↗</span></button>
         </div>
         <p class="puzzle-feedback" id="puzzleFeedback" aria-live="polite"></p>
@@ -100,7 +101,7 @@
     </section>
 
     <footer class="game-footer" id="gameFooter" hidden>
-      <span>FIND THE THREAD, FOLLOW IT OUT.</span>
+      <span>FOLLOW THE RATE OF CHANGE.</span>
       <span class="footer-progress"><span id="progressLabel">ROOM 01 / 03</span><i><b id="progressBar"></b></i></span>
       <span>ESC <span class="footer-dim">PAUSE</span></span>
     </footer>

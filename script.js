@@ -13,37 +13,40 @@
   };
   const levelData = [
     {
-      name: "THE ARCHIVE",
+      name: "POWER RULE · LEVEL 01",
+      difficulty: "LEVEL 01  /  THE POWER RULE",
       title: "The station archive",
-      description: "Dust, old paper, and the faint sound of a train that never came.",
+      description: "Start with the basics: find the rate of change using the power rule.",
       palette: ["#6e604a", "#29271f", "#a38b62"],
       item: { name: "Brass key", icon: "⚿", kind: "key", x: 4.8, y: 4.1 },
-      note: { title: "A conductor's note", text: "“I answer though I never speak. I follow you, but I have no feet. What am I?”", x: 5.3, y: 7.5 },
-      lock: { title: "The ticket office", prompt: "The little brass slot is empty. A key might fit.", answer: "echo", hint: "It is the sound that comes back to you.", x: 8.2, y: 5.2 },
-      journal: "The first room smells of rain-soaked paper. Someone has left a riddle in the conductor's handwriting.",
-      nextStory: "A voice crackles from the intercom: “You always did know how to listen.” Behind the ticket office, a green light comes alive."
+      note: { title: "The power rule", text: "For xⁿ, bring the exponent down and reduce it by one: d/dx(xⁿ) = n·xⁿ⁻¹. A constant has derivative 0.", x: 5.3, y: 7.5 },
+      lock: { title: "The first derivative", prompt: "Differentiate f(x) = 3x² − 4x + 1. What is f′(2)?", answer: 8, tolerance: 0.0001, hint: "f′(x) = 6x − 4. Now substitute x = 2.", success: "Power rule mastered. The answer is 8.", x: 8.2, y: 5.2 },
+      journal: "The clock starts ticking again. Somewhere deeper in the station, another mechanism stirs.",
+      nextStory: "The archive clock moves for the first time in years. Its hands point toward a glasshouse where two rules must work together."
     },
     {
-      name: "THE CONSERVATORY",
+      name: "PRODUCT RULE · LEVEL 02",
+      difficulty: "LEVEL 02  /  THE PRODUCT RULE",
       title: "The sleeping conservatory",
-      description: "A glasshouse, sealed for years. Something here is still trying to grow.",
+      description: "A little harder: differentiate a product of two changing functions.",
       palette: ["#466344", "#20291f", "#a8a16b"],
       item: { name: "Oil lantern", icon: "♨", kind: "lantern", x: 4.9, y: 7.4 },
-      note: { title: "Pressed between leaves", text: "“I stretch when the light is low, shrink when the sun is high, and vanish when darkness takes the room. What am I?”", x: 5.3, y: 4.4 },
-      lock: { title: "The overgrown gate", prompt: "The vines curl around a brass dial. The lantern's light might show you what to do.", answer: "shadow", hint: "Look down when you stand between a light and a wall.", x: 8.2, y: 5.2 },
-      journal: "A glasshouse beneath the station. The plants lean toward a light source that hasn't burned in a long time.",
-      nextStory: "The vines pull back. Beyond them, the night sky turns slowly overhead — though there is no sky beneath a railway station."
+      note: { title: "When two things change", text: "Product rule: (u·v)′ = u′v + uv′. Differentiate one factor at a time, then add the two results.", x: 5.3, y: 4.4 },
+      lock: { title: "Two functions, one answer", prompt: "For f(x) = x² sin(x), use radians. Find f′(1), rounded to 2 decimal places.", answer: 2.22, tolerance: 0.005, hint: "Use (uv)′ = u′v + uv′. At x = 1: 2 sin(1) + cos(1).", success: "Product rule solved. f′(1) ≈ 2.22.", x: 8.2, y: 5.2 },
+      journal: "The greenhouse is no longer frozen. Its lamps point upward, toward the final room.",
+      nextStory: "Leaves unfurl along the glass ceiling. A beam of starlight reveals the observatory stairs — the last mechanism needs both rules."
     },
     {
-      name: "THE OBSERVATORY",
+      name: "CHAIN + PRODUCT · LEVEL 03",
+      difficulty: "LEVEL 03  /  CHAIN + PRODUCT RULE",
       title: "The underground observatory",
-      description: "A map of the heavens, built far beneath the earth. One star is missing.",
+      description: "Final challenge: combine the product rule with the chain rule.",
       palette: ["#44466a", "#1d1d2c", "#b4a27b"],
       item: { name: "Glass star", icon: "✧", kind: "crystal", x: 4.7, y: 4.1 },
-      note: { title: "A message in the atlas", text: "“I fill a room but take no space. I grow sharper when touched, then fade when left alone. What am I?”", x: 5.3, y: 7.5 },
-      lock: { title: "The star atlas", prompt: "A glass lens rests in the empty socket. The final dial is waiting.", answer: "memory", hint: "It holds what the room once contained — even when the room is empty.", x: 8.2, y: 5.2 },
-      journal: "The telescope points straight up through impossible stone. The missing star in its map feels strangely familiar.",
-      nextStory: "The constellations align. In the silence between them, you recognize the shape of the place you were trying to find."
+      note: { title: "Inside the parentheses", text: "Chain rule: d/dx[g(x)ⁿ] = n·g(x)ⁿ⁻¹·g′(x). Treat the inside as its own function, then multiply by its derivative.", x: 5.3, y: 7.5 },
+      lock: { title: "The last calculation", prompt: "For f(x) = x²(3x + 1)⁴, find f′(1). Combine the product and chain rules.", answer: 1280, tolerance: 0.0001, hint: "f′ = 2x(3x + 1)⁴ + 12x²(3x + 1)³. Substitute x = 1.", success: "Both rules, perfectly combined. f′(1) = 1280.", x: 8.2, y: 5.2 },
+      journal: "The station clock is running again. You can finally hear the train approaching.",
+      nextStory: "The constellations align. One final answer sets the station clock in motion — and brings the train home."
     }
   ];
 
@@ -65,6 +68,7 @@
     maxUnlocked: Number(localStorage.getItem("quietPlacesUnlocked") || 0),
     audio: null,
     wallDepth: new Float32Array(1),
+    wallTextures: [],
     map: []
   };
 
@@ -96,7 +100,7 @@
       { type: "exit", name: "The way out", x: 9.5, y: 6, used: false }
     ];
     byId("levelLabel").textContent = level.name;
-    byId("roomEyebrow").textContent = `ROOM 0${index + 1}  /  THE QUIET PLACES`;
+    byId("roomEyebrow").textContent = level.difficulty;
     byId("roomTitle").textContent = level.title;
     byId("roomDescription").textContent = level.description;
     byId("roomHeading").hidden = false;
@@ -123,7 +127,7 @@
     const width = canvas.width;
     const height = canvas.height;
     const level = levelData[state.level] || levelData[0];
-    const wall = level.palette[0];
+    const wallTexture = getWallTexture(state.level);
     const floor = level.palette[1];
     const horizon = height * 0.49;
     const strip = 2;
@@ -181,27 +185,94 @@
       const top = horizon - wallHeight / 2;
       const wallX = side === 0 ? state.player.y + rawDistance * rayY : state.player.x + rawDistance * rayX;
       const texture = wallX - Math.floor(wallX);
-      const tile = Math.floor(texture * 12);
+      const textureX = Math.min(wallTexture.width - 1, Math.floor(texture * wallTexture.width));
       const shade = Math.max(0.2, 1 - distance / 11) * (side ? 0.72 : 1);
-      const grain = tile % 3 === 0 ? 1.12 : tile % 4 === 0 ? 0.88 : 1;
-      ctx.fillStyle = shadeColor(wall, shade * grain);
+      ctx.drawImage(wallTexture, textureX, 0, 1, wallTexture.height, column * strip, top, strip + 1, wallHeight);
+      ctx.fillStyle = `rgba(7,8,7,${Math.min(0.86, 1 - shade)})`;
       ctx.fillRect(column * strip, top, strip + 1, wallHeight);
-      if (tile % 4 === 0) {
-        ctx.fillStyle = `rgba(15,13,10,${0.17 * shade})`;
-        ctx.fillRect(column * strip, top + wallHeight * 0.55, strip + 1, Math.max(1, wallHeight * 0.012));
-      }
     }
 
     drawDecor(width, height, fov);
     drawObjectSprites(width, height, horizon, fov);
+    drawAtmosphere(width, height);
   }
 
-  function shadeColor(hex, multiplier) {
-    const value = hex.replace("#", "");
-    const r = Math.min(255, Math.round(parseInt(value.slice(0, 2), 16) * multiplier));
-    const g = Math.min(255, Math.round(parseInt(value.slice(2, 4), 16) * multiplier));
-    const b = Math.min(255, Math.round(parseInt(value.slice(4, 6), 16) * multiplier));
-    return `rgb(${r},${g},${b})`;
+  function getWallTexture(levelIndex) {
+    if (state.wallTextures[levelIndex]) return state.wallTextures[levelIndex];
+    const level = levelData[levelIndex];
+    const texture = document.createElement("canvas");
+    texture.width = 256;
+    texture.height = 256;
+    const textureContext = texture.getContext("2d");
+    const gradient = textureContext.createLinearGradient(0, 0, 0, texture.height);
+    gradient.addColorStop(0, level.palette[0]);
+    gradient.addColorStop(1, level.palette[1]);
+    textureContext.fillStyle = gradient;
+    textureContext.fillRect(0, 0, texture.width, texture.height);
+
+    if (levelIndex === 0) {
+      textureContext.fillStyle = "rgba(35,27,19,.22)";
+      for (let row = 0; row < 4; row += 1) {
+        const y = row * 64;
+        textureContext.fillRect(0, y, 256, 2);
+        for (let column = row % 2 ? 0 : -64; column < 256; column += 128) {
+          textureContext.fillRect(column, y, 2, 64);
+        }
+      }
+      textureContext.fillStyle = "rgba(205,174,120,.08)";
+      for (let x = 20; x < 256; x += 83) textureContext.fillRect(x, 0, 3, 256);
+    } else if (levelIndex === 1) {
+      textureContext.fillStyle = "rgba(182,207,144,.08)";
+      for (let x = 8; x < 256; x += 64) textureContext.fillRect(x, 0, 3, 256);
+      for (let y = 16; y < 256; y += 96) textureContext.fillRect(0, y, 256, 3);
+      textureContext.strokeStyle = "rgba(135,180,102,.6)";
+      textureContext.lineWidth = 2;
+      textureContext.beginPath();
+      textureContext.moveTo(12, 256);
+      textureContext.bezierCurveTo(120, 194, 12, 111, 240, 16);
+      textureContext.stroke();
+      for (let i = 0; i < 10; i += 1) {
+        const x = (i * 67 + 22) % 256;
+        const y = (i * 97 + 38) % 256;
+        textureContext.fillStyle = i % 2 ? "rgba(166,196,111,.54)" : "rgba(86,144,82,.7)";
+        textureContext.beginPath();
+        textureContext.ellipse(x, y, 12, 4, i % 2 ? -.65 : .65, 0, Math.PI * 2);
+        textureContext.fill();
+      }
+    } else {
+      textureContext.fillStyle = "rgba(8,9,24,.2)";
+      textureContext.fillRect(0, 0, 256, 256);
+      textureContext.strokeStyle = "rgba(151,158,222,.2)";
+      textureContext.lineWidth = 1;
+      textureContext.beginPath();
+      textureContext.arc(128, 128, 85, 0, Math.PI * 2);
+      textureContext.arc(128, 128, 54, 0, Math.PI * 2);
+      textureContext.moveTo(18, 128);
+      textureContext.lineTo(238, 128);
+      textureContext.moveTo(128, 18);
+      textureContext.lineTo(128, 238);
+      textureContext.stroke();
+      for (let i = 0; i < 48; i += 1) {
+        const x = (i * 83 + 17) % 256;
+        const y = (i * 47 + 29) % 256;
+        textureContext.fillStyle = i % 4 === 0 ? "rgba(230,225,182,.85)" : "rgba(177,185,235,.54)";
+        textureContext.beginPath();
+        textureContext.arc(x, y, i % 4 === 0 ? 1.8 : 1, 0, Math.PI * 2);
+        textureContext.fill();
+      }
+    }
+
+    let seed = (levelIndex + 1) * 7919;
+    const random = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (let i = 0; i < 900; i += 1) {
+      textureContext.fillStyle = random() > 0.5 ? "rgba(245,231,194,.035)" : "rgba(8,9,7,.05)";
+      textureContext.fillRect(random() * 256, random() * 256, 1 + random() * 2, 1 + random() * 2);
+    }
+    state.wallTextures[levelIndex] = texture;
+    return texture;
   }
 
   function drawFloorDetails(width, height, horizon, floor) {
@@ -231,6 +302,23 @@
     ctx.fillStyle = glow;
     ctx.fillRect(0, horizon, width, height - horizon);
     ctx.fillStyle = floor;
+  }
+
+  function drawAtmosphere(width, height) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    const time = state.lastFrame * 0.00008;
+    const tint = state.level === 2 ? "197,204,255" : state.level === 1 ? "208,219,153" : "239,209,155";
+    for (let i = 0; i < 22; i += 1) {
+      const x = (i * 173 + Math.sin(time + i) * 24 + width) % width;
+      const y = (i * 97 + Math.cos(time * 1.3 + i) * 18 + height) % height;
+      const size = i % 6 === 0 ? 2 : 1;
+      ctx.fillStyle = `rgba(${tint},${i % 5 === 0 ? 0.32 : 0.14})`;
+      ctx.beginPath();
+      ctx.arc(x, y, size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   function project(position, width, height, fov) {
@@ -537,8 +625,8 @@
 
   function openPuzzle() {
     const lock = levelData[state.level].lock;
-    byId("puzzleKicker").textContent = `ROOM 0${state.level + 1}  /  A RIDDLE`;
-    byId("puzzleIcon").textContent = state.level === 2 ? "✧" : "✳";
+    byId("puzzleKicker").textContent = levelData[state.level].difficulty;
+    byId("puzzleIcon").textContent = "d/dx";
     byId("puzzleTitle").textContent = lock.title;
     byId("puzzlePrompt").textContent = lock.prompt;
     byId("answerInput").value = "";
@@ -553,12 +641,13 @@
 
   function submitAnswer() {
     const lock = levelData[state.level].lock;
-    const answer = byId("answerInput").value.trim().toLowerCase().replace(/[.!?]/g, "");
-    if (answer === lock.answer) {
+    const rawAnswer = byId("answerInput").value.trim();
+    const answer = Number(rawAnswer);
+    if (rawAnswer !== "" && Number.isFinite(answer) && Math.abs(answer - lock.answer) <= lock.tolerance) {
       state.solved = true;
       const lockObject = state.objects.find((object) => object.type === "lock");
       if (lockObject) lockObject.used = true;
-      byId("puzzleFeedback").textContent = "Something clicks softly into place.";
+      byId("puzzleFeedback").textContent = lock.success;
       byId("puzzleFeedback").classList.add("success");
       render();
       playTone(659, 0.12);
@@ -568,7 +657,7 @@
         showToast("The door is open. Find your way out.");
       }, 750);
     } else {
-      byId("puzzleFeedback").textContent = "Not quite. Take another look at the clue.";
+      byId("puzzleFeedback").textContent = "Not quite. Check the derivative rule and try again.";
       byId("puzzleFeedback").classList.remove("success");
       playTone(180, 0.1);
     }
