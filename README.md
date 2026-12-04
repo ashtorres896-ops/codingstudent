@@ -40,7 +40,7 @@ doesn't need downloaded art assets.
 The layout and touch controls adapt to smaller screens. On a touchscreen
 computer, keyboard and mouse controls remain available too.
 
-Find two small, unmarked relics in each chamber. Locate the derivative keypad, differentiate and evaluate its three functions, then enter the results in order as a three-digit password to open the hidden cache. Collect the final relic and solve the chamber's derivative seal to escape. Hints are available for both puzzles.
+Find two small, unmarked relics in each chamber, then complete its room-specific mechanism before using the keypad. The prison bars physically block the cells until the derivative password opens them. Other chambers require ordering books or potions, aligning gears, activating roots, stepping on pressure plates, connecting stars, routing valves, repeating a glyph pattern, or balancing the final triune seals. Differentiate and evaluate the keypad's three functions, then enter the results in order as a three-digit password to open the hidden cache. Collect the final relic and solve the chamber's derivative seal to escape. Hints are available for both puzzles.
 
 The opening prologue explains the story and controls one chapter at a time.
 Each chamber has its own palette, scenery, and musical motif. Background

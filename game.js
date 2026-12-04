@@ -30,12 +30,12 @@ const CACHE_CODES = [
 ];
 
 const CACHE_SPOTS = [
- [7.2,-11.2],[-7.6,-.2],[-7.3,-2.5],[-7.2,-7.5],[7.4,5],
+ [6.5,-.5],[-7.6,-.2],[-7.3,-2.5],[-7.2,-7.5],[7.4,5],
  [-6.7,-2.2], [7.2,-6],[7.2,7],[5.8,-6],[0,-12.5]
 ];
 
 const RELIC_SPOTS = [
- [[-7.2,.9,6.8],[7.2,1.8,-1.2]],
+ [[-7.2,.9,6.8],[4.2,1.1,7.2]],
  [[-8.05,1.1,1.2],[6.8,1.4,8]],
  [[-5.5,.75,7.2],[7,1.3,-4.5]],
  [[-7.2,4.2,1],[7.3,.8,-9]],
@@ -65,6 +65,19 @@ const ROOM_STYLES = [
  {background:0x21190f,fog:.012,stone:0xaaa18a,floor:0x987c50,light:0xffd36f,flame:0xffce65}
 ];
 
+const ROOM_MECHANICS = [
+ {type:'prison',name:'Prison lock',instruction:'The prison cell only opens when its three-digit derivative password is accepted.'},
+ {type:'sequence',name:'Library book order',names:['VOLUME I','VOLUME II','VOLUME III'],sequence:[1,0,2],instruction:'Activate the books in order: VOLUME II → VOLUME I → VOLUME III.'},
+ {type:'sequence',name:'Alchemy mixture',names:['BLUE VIAL','GREEN VIAL','AMBER VIAL'],sequence:[1,0,2],instruction:'Mix the ingredients in order: GREEN → BLUE → AMBER.'},
+ {type:'gears',name:'Clockwork alignment',names:['LEFT GEAR','CENTER GEAR','RIGHT GEAR'],turns:[2,1,3],instruction:'Turn the LEFT gear twice, CENTER once, and RIGHT three times.'},
+ {type:'sequence',name:'Garden root network',names:['LEFT ROOT','CENTER ROOT','RIGHT ROOT'],sequence:[1,2,0],instruction:'Wake the roots in order: CENTER → RIGHT → LEFT.'},
+ {type:'pressure',name:'Sunken pressure plates',names:['WEST PLATE','CENTER PLATE','EAST PLATE'],sequence:[2,1,0],instruction:'Step on the plates in order: EAST → CENTER → WEST.'},
+ {type:'sequence',name:'Observatory constellation',names:['WEST STAR','ZENITH STAR','EAST STAR'],sequence:[1,0,2],instruction:'Connect the stars in order: ZENITH → WEST → EAST.'},
+ {type:'sequence',name:'Engine valve routing',names:['LEFT VALVE','CENTER VALVE','RIGHT VALVE'],sequence:[2,0,1],instruction:'Route the power in order: RIGHT VALVE → LEFT VALVE → CENTER VALVE.'},
+ {type:'memory',name:'Memory glyph sequence',names:['MOON GLYPH','SUN GLYPH','STAR GLYPH'],sequence:[2,0,1],instruction:'Activate a glyph to reveal the pattern, then repeat it: STAR → MOON → SUN.'},
+ {type:'sequence',name:'Final triune seals',names:['FIRST SEAL','SECOND SEAL','THIRD SEAL'],sequence:[0,2,1],instruction:'Balance the final gate by activating the FIRST, THIRD, then SECOND seal.'}
+];
+
 const MUSIC_THEMES = [
  {root:55,scale:[0,3,7,10],tempo:1700},
  {root:65.41,scale:[0,2,5,7,9],tempo:1500},
@@ -80,8 +93,8 @@ const MUSIC_THEMES = [
 
 const STORY_PAGES = [
  {chapter:"PROLOGUE · THE FRACTURE",title:"THE ENGINE FELL SILENT",text:"Beneath the castle, an ancient engine once kept the valley in balance. Its maker, a master of calculus, sealed its power inside ten chambers. When the engine cracked, the gates locked—and the valley began to change."},
- {chapter:"YOUR MISSION · THE TEN CHAMBERS",title:"FOLLOW THE DERIVATIVE",text:"You are the maker's last apprentice. Search each chamber for two hidden relics. Find its keypad, differentiate and evaluate the three functions, then enter the results in order as a three-digit password. The code opens a cache with the final relic."},
- {chapter:"THE WAY OUT · HOW TO PLAY",title:"RESTORE THE SEALS",text:"Collect all three relics, solve the chamber's final derivative, and cross the opened gate. Do this in all ten chambers to restart the engine. Desktop: WASD or arrows to move, mouse to look, E to interact. Phone/tablet: joystick, drag to look, USE to interact. Hints are available."}
+ {chapter:"YOUR MISSION · THE TEN CHAMBERS",title:"FOLLOW THE DERIVATIVE",text:"You are the maker's last apprentice. Search each chamber for two hidden relics, then complete its unique mechanism: order books or potions, turn gears, wake roots, cross pressure plates, align stars, route valves, repeat a glyph pattern, or balance the final triune seals. Differentiate and evaluate the three keypad functions; their ordered results form a three-digit password. In the prison, that code physically lifts the bars."},
+ {chapter:"THE WAY OUT · HOW TO PLAY",title:"RESTORE THE SEALS",text:"Complete the room mechanism, solve its derivative password, and collect the cache relic. Then find the terminal, solve the chamber's final derivative, and cross the opened gate. Do this in all ten chambers to restart the engine. Desktop: WASD or arrows to move, mouse to look, E to interact. Phone/tablet: joystick, drag to look, USE to interact. Hints are available."}
 ];
 
 const mainMenu = $('mainMenu');
@@ -145,6 +158,15 @@ let cacheGlow = null;
 let secretRelic = null;
 let targets = [];
 let decor = [];
+let mechanicTargets = [];
+let mechanicStep = 0;
+let gearTurns = [0,0,0];
+let pressureContact = null;
+let memoryShown = false;
+let mechanicTimers = [];
+let mechanicSolved = false;
+let prisonOpen = false;
+let prisonGates = [];
 let yaw = 0;
 let pitch = 0;
 let puzzleOpen = false;
@@ -170,6 +192,10 @@ let lastLookX = 0;
 let lastLookY = 0;
 
 const roomBounds = {x:9.35,z:14.2};
+const prisonCells = [
+ {minX:-8,maxX:-5,minZ:-4,maxZ:3},
+ {minX:5,maxX:8,minZ:-4,maxZ:3}
+];
 let torchLights = [];
 
 function makeStoneTexture() {
@@ -475,7 +501,8 @@ function updateHUD() {
   : collected.size===3
    ? 'TERMINAL READY'
    : collected.size===2
-    ? cacheUnlocked ? 'FIND THE CACHE RELIC' : 'SOLVE DERIVATIVE CODE'
+   ? cacheUnlocked ? 'FIND THE CACHE RELIC'
+    : mechanicSolved ? 'SOLVE DERIVATIVE CODE' : 'ROOM MECHANIC'
    : 'SEARCH THE CHAMBER';
 
  $('progress').style.width = `${completed.size*10}%`;
@@ -557,6 +584,8 @@ function label(text,x,y,z,color) {
 }
 
 function buildRoom() {
+ mechanicTimers.forEach(clearTimeout);
+ mechanicTimers = [];
  scene.remove(room);
 
  const disposedMaterials = new Set();
@@ -579,6 +608,14 @@ function buildRoom() {
 
  targets = [];
  decor = [];
+ mechanicTargets = [];
+ mechanicStep = 0;
+ gearTurns = [0,0,0];
+ pressureContact = null;
+ memoryShown = false;
+ prisonOpen = levelIndex!==0||completed.has(levelIndex);
+ prisonGates = [];
+ mechanicSolved = ROOM_MECHANICS[levelIndex].type==='prison';
  collected = new Set();
  door = null;
  terminal = null;
@@ -833,26 +870,45 @@ function buildRoom() {
   for(const side of [-1,1]) {
    const centerX = side*6.5;
    for(const z of [-4,3]) {
-    for(let i=-2;i<=2;i++) {
-     cube(.09,3.7,.09,centerX+i*.58,1.85,z,0x4d565d);
+    if(z===3) {
+     const gate = new THREE.Group();
+     gate.position.set(centerX,prisonOpen?4.2:0,z);
+     for(let i=-2;i<=2;i++) {
+      const bar = new THREE.Mesh(
+       new THREE.BoxGeometry(.09,3.7,.09),
+       barMat
+      );
+      bar.position.set(i*.58,1.85,0);
+      gate.add(bar);
+     }
+     for(const y of [3.65,.1]) {
+      const rail = new THREE.Mesh(
+       new THREE.BoxGeometry(3.1,.12,.12),
+       barMat
+      );
+      rail.position.set(0,y,0);
+      gate.add(rail);
+     }
+     const lock = new THREE.Mesh(
+      new THREE.TorusGeometry(.24,.055,8,18),
+      barMat
+     );
+     lock.position.set(0,3.85,.08);
+     gate.add(lock);
+     room.add(gate);
+     prisonGates.push(gate);
+    } else {
+     for(let i=-2;i<=2;i++) {
+      cube(.09,3.7,.09,centerX+i*.58,1.85,z,0x4d565d);
+     }
+     cube(3.1,.12,.12,centerX,3.65,z,0x4d565d);
+     cube(3.1,.12,.12,centerX,.1,z,0x4d565d);
     }
-    cube(3.1,.12,.12,centerX,3.65,z,0x4d565d);
-    cube(3.1,.12,.12,centerX,.1,z,0x4d565d);
    }
    for(const xOffset of [-1.5,1.5]) {
     cube(.12,3.7,7,centerX+xOffset,1.85,-.5,0x4d565d);
    }
   }
-  mesh(
-   new THREE.TorusGeometry(.24,.055,8,18),
-   barMat,
-   -6.5,3.85,-4
-  ).rotation.x = Math.PI/2;
-  mesh(
-   new THREE.TorusGeometry(.24,.055,8,18),
-   barMat,
-   6.5,3.85,3
-  ).rotation.x = Math.PI/2;
  }
 
  if(levelIndex===1) {
@@ -1127,6 +1183,165 @@ function buildRoom() {
  coreLight.position.set(0,3.8,5);
  room.add(coreLight);
 
+ const addMechanicTarget = (target,index,name,kind='mechanic') => {
+  target.userData = {...target.userData,kind,index,name};
+  mechanicTargets.push(target);
+  targets.push(target);
+  return target;
+ };
+
+ if(levelIndex===1) {
+  const colors = [0x6d392b,0x405646,0x8c6b36];
+  for(let i=0;i<3;i++) {
+   const book = mesh(
+    new THREE.BoxGeometry(.48,.72,.24),
+    material(colors[i],0,.84),
+    -7.5,1.05,-2+i*2
+   );
+   addMechanicTarget(book,i,ROOM_MECHANICS[levelIndex].names[i]);
+  }
+ }
+
+ if(levelIndex===2) {
+  const colors = [0x397d9c,0x5c9b54,0xc58b3d];
+  for(let i=0;i<3;i++) {
+   const vial = mesh(
+    new THREE.CylinderGeometry(.2,.24,.62,12),
+    new THREE.MeshStandardMaterial({
+     color:colors[i],
+     emissive:colors[i],
+     emissiveIntensity:.24,
+     transparent:true,
+     opacity:.88,
+     roughness:.3
+    }),
+    -7.2,1.05,-2.5+i*1.5
+   );
+   addMechanicTarget(vial,i,ROOM_MECHANICS[levelIndex].names[i]);
+   mesh(
+    new THREE.SphereGeometry(.12,10,8),
+    material(0xd7bd88),
+    -7.2,1.39,-2.5+i*1.5
+   );
+  }
+ }
+
+ if(levelIndex===3) {
+  for(let i=0;i<3;i++) {
+   const assembly = new THREE.Group();
+   assembly.position.set(-4.2+i*4.2,1.55,3.1);
+   const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(.48,.1,8,16),
+    brassMat
+   );
+   assembly.add(ring);
+   const hub = new THREE.Mesh(
+    new THREE.SphereGeometry(.16,12,10),
+    ironMat
+   );
+   assembly.add(hub);
+   const pointer = new THREE.Mesh(
+    new THREE.BoxGeometry(.08,.38,.06),
+    new THREE.MeshStandardMaterial({color:0xb54435})
+   );
+   pointer.position.y=.2;
+   assembly.add(pointer);
+   room.add(assembly);
+   ring.userData.assembly = assembly;
+   addMechanicTarget(ring,i,ROOM_MECHANICS[levelIndex].names[i]);
+  }
+ }
+
+ if(levelIndex===4) {
+  const colors = [0x527b43,0x82a34e,0x527b43];
+  for(let i=0;i<3;i++) {
+   const root = mesh(
+    new THREE.IcosahedronGeometry(.34,1),
+    material(colors[i],0,.56),
+    -3.5+i*3.5,1.05,2.4
+   );
+   addMechanicTarget(root,i,ROOM_MECHANICS[levelIndex].names[i]);
+   const base = mesh(
+    new THREE.TorusGeometry(.44,.07,6,12),
+    brassMat,
+    -3.5+i*3.5,.15,2.4
+   );
+   base.rotation.x=Math.PI/2;
+  }
+ }
+
+ if(levelIndex===5) {
+  for(let i=0;i<3;i++) {
+   const plate = mesh(
+    new THREE.BoxGeometry(1.05,.14,1.05),
+    new THREE.MeshStandardMaterial({
+     color:0x738a8a,
+     metalness:.62,
+     roughness:.42,
+     emissive:0x123535,
+     emissiveIntensity:.28
+    }),
+    -4+i*4,.08,3.2
+   );
+   addMechanicTarget(plate,i,ROOM_MECHANICS[levelIndex].names[i],'pressure');
+  }
+ }
+
+ if(levelIndex===6) {
+  const colors = [0x91c9ef,0xf1d987,0xa78df4];
+  for(let i=0;i<3;i++) {
+   const star = mesh(
+    new THREE.OctahedronGeometry(.36,0),
+    material(colors[i],colors[i],.35,.2),
+    -4+i*4,3.8,2.7
+   );
+   addMechanicTarget(star,i,ROOM_MECHANICS[levelIndex].names[i]);
+  }
+ }
+
+ if(levelIndex===7) {
+  for(let i=0;i<3;i++) {
+   const x = -4+i*4;
+   const valve = mesh(
+    new THREE.TorusGeometry(.38,.09,8,12),
+    brassMat,
+    x,1.45,2.8
+   );
+   const handle = mesh(
+    new THREE.BoxGeometry(.1,.76,.14),
+    ironMat,
+    x,1.45,2.8
+   );
+   handle.userData.valveIndex = i;
+   addMechanicTarget(valve,i,ROOM_MECHANICS[levelIndex].names[i]);
+   valve.userData.handle = handle;
+  }
+ }
+
+ if(levelIndex===8) {
+  const colors = [0x8798d2,0xd08b4c,0xc3b76d];
+  for(let i=0;i<3;i++) {
+   const glyph = mesh(
+    new THREE.DodecahedronGeometry(.36,0),
+    material(colors[i],colors[i],.48,.24),
+    -4+i*4,1.55,2.8
+   );
+   addMechanicTarget(glyph,i,ROOM_MECHANICS[levelIndex].names[i]);
+  }
+ }
+
+ if(levelIndex===9) {
+  const colors = [0x63c7d6,0xc88bdb,0xf0c66c];
+  for(let i=0;i<3;i++) {
+   const seal = mesh(
+    new THREE.TorusKnotGeometry(.34,.09,48,8,2,3),
+    material(colors[i],colors[i],.35,.32),
+    -4+i*4,1.7,2.8
+   );
+   addMechanicTarget(seal,i,ROOM_MECHANICS[levelIndex].names[i]);
+  }
+ }
+
  // The derivative keypad unlocks a chest containing the third relic.
  const tabletX = 7.7;
  const tabletZ = 8;
@@ -1373,7 +1588,7 @@ function buildRoom() {
  setRoomMusic(levelIndex);
 
  promptEl.textContent =
- 'Find two hidden relics, solve the derivative password at the keypad, then search for the cache.';
+ 'Find two hidden relics, complete this chamber’s mechanism, solve the derivative password, then search for the cache.';
 }
 
 function normalize(s) {
@@ -1386,6 +1601,11 @@ function normalize(s) {
 function openCodePuzzle() {
  if(collected.size<2) {
   toast(`Find two relics before entering the code. Found ${collected.size}/2.`);
+  return;
+ }
+
+ if(!mechanicSolved) {
+  toast(ROOM_MECHANICS[levelIndex].instruction);
   return;
  }
 
@@ -1428,14 +1648,24 @@ function submitCacheCode() {
   cacheGlow.intensity = 2.4;
   secretRelic.visible = true;
   targets.push(secretRelic);
+  if(levelIndex===0) {
+   prisonOpen = true;
+   prisonGates.forEach(gate => {
+    gate.userData.opening = true;
+   });
+  }
   playEffect('unlock');
   $('codeFeedback').textContent =
-   'Correct! The derivative password unlocks the hidden cache.';
+   levelIndex===0
+    ? 'Correct! The prison bars lift and the hidden cache unlocks.'
+    : 'Correct! The derivative password unlocks the hidden cache.';
   $('codeFeedback').style.color = '#72ffb0';
   updateHUD();
   promptEl.textContent =
    'The chest is open. Search the chamber for the hidden relic.';
-  showToast('Derivative code accepted — cache unlocked!');
+  showToast(levelIndex===0
+   ? 'Derivative code accepted — prison bars lifted!'
+   : 'Derivative code accepted — cache unlocked!');
  } else {
   playEffect('denied');
   $('codeFeedback').textContent =
@@ -1539,6 +1769,119 @@ $('closePuzzle').onclick = closePuzzle;
 
 // Object interaction
 
+function finishRoomMechanic() {
+ mechanicSolved = true;
+ playEffect('unlock');
+ updateHUD();
+ showToast('Chamber mechanism solved. The derivative keypad is ready.');
+}
+
+function showMemoryPattern() {
+ const mechanic = ROOM_MECHANICS[levelIndex];
+ memoryShown = true;
+ showToast('Watch the glyphs illuminate, then repeat their pattern.');
+
+ mechanic.sequence.forEach((index,step) => {
+  const timer = setTimeout(() => {
+   const target = mechanicTargets[index];
+   if(!target) return;
+   const original = target.material.emissive.getHex();
+   target.material.emissive.setHex(0xffffff);
+   target.material.emissiveIntensity = 1.8;
+   playEffect('collect');
+   const restoreTimer = setTimeout(() => {
+    target.material.emissive.setHex(original);
+    target.material.emissiveIntensity = .8;
+   },350);
+   mechanicTimers.push(restoreTimer);
+  },step*600);
+  mechanicTimers.push(timer);
+ });
+}
+
+function resetRoomMechanic() {
+ mechanicStep = 0;
+ gearTurns = [0,0,0];
+ for(const target of mechanicTargets) {
+  target.visible = true;
+  delete target.userData.aligned;
+  if(target.userData.assembly) {
+   target.userData.assembly.rotation.z = 0;
+  }
+  if(target.userData.handle) {
+   target.rotation.z = 0;
+   target.userData.handle.rotation.z = 0;
+  }
+  if(target.userData.kind==='pressure') {
+   target.material.emissiveIntensity=.28;
+  }
+ }
+}
+
+function activateMechanicTarget(index) {
+ if(mechanicSolved) return;
+ if(collected.size<2) {
+  toast(`Find two relics before attempting the ${ROOM_MECHANICS[levelIndex].name}.`);
+  return;
+ }
+
+ const mechanic = ROOM_MECHANICS[levelIndex];
+ const target = mechanicTargets[index];
+ if(!target) return;
+
+ if(mechanic.type==='memory'&&!memoryShown) {
+  showMemoryPattern();
+  return;
+ }
+
+ if(mechanic.type==='gears') {
+  if(target.userData.aligned) {
+   toast(`${target.userData.name} is already aligned.`);
+   return;
+  }
+  gearTurns[index]++;
+  target.userData.assembly.rotation.z += Math.PI/2;
+  if(gearTurns[index]===mechanic.turns[index]) {
+   target.userData.aligned = true;
+   if(mechanicTargets.every(item=>item.userData.aligned)) finishRoomMechanic();
+   else showToast(`${target.userData.name} aligned.`);
+  } else if(gearTurns[index]>mechanic.turns[index]) {
+   showToast(`${target.userData.name} has turned too far. Resetting the gears.`);
+   resetRoomMechanic();
+   playEffect('denied');
+  } else {
+   showToast(`${target.userData.name}: ${gearTurns[index]} turn${gearTurns[index]===1?'':'s'} complete.`);
+  }
+  return;
+ }
+
+ const expected = mechanic.sequence[mechanicStep];
+ if(index!==expected) {
+  resetRoomMechanic();
+  playEffect('denied');
+  showToast(`Wrong order. ${mechanic.instruction}`);
+  return;
+ }
+
+ mechanicStep++;
+ if(mechanic.type!=='pressure') {
+  target.visible = false;
+ } else {
+  target.material.emissiveIntensity=.9;
+ }
+ if(mechanic.type==='valves') {
+  target.rotation.z += Math.PI/2;
+  target.userData.handle.rotation.z += Math.PI/2;
+ }
+
+ playEffect('collect');
+ if(mechanicStep===mechanic.sequence.length) {
+  finishRoomMechanic();
+ } else {
+  showToast(`${target.userData.name} activated (${mechanicStep}/${mechanic.sequence.length}).`);
+ }
+}
+
 function interact() {
  if(!started||puzzleOpen||codeOpen) return;
 
@@ -1550,7 +1893,10 @@ function interact() {
  raycaster.set(origin,dir);
  raycaster.far = 4.2;
 
- const hits = raycaster.intersectObjects(targets,false);
+ const hits = raycaster.intersectObjects(
+  targets.filter(target=>target.visible),
+  false
+ );
 
  if(!hits.length) {
   toast(`Look at a relic, derivative keypad, or terminal, then ${interactionHint}.`);
@@ -1562,6 +1908,10 @@ function interact() {
  if(obj.userData.kind==='keypad') {
   openCodePuzzle();
  } else if(obj.userData.kind==='relic') {
+  if(levelIndex===0&&obj.userData.index===2&&!prisonOpen) {
+   toast('The relic is behind locked prison bars. Enter the derivative password to open the cell.');
+   return;
+  }
   const id = `${levelIndex}-${obj.userData.index}`;
 
   if(collected.has(id)) return;
@@ -1578,6 +1928,11 @@ function interact() {
    promptEl.textContent =
    `All objects found! Look at the terminal and ${interactionHint}.`;
   }
+
+ } else if(obj.userData.kind==='mechanic') {
+  activateMechanicTarget(obj.userData.index);
+ } else if(obj.userData.kind==='pressure') {
+  toast('Step onto the pressure plates to activate them.');
 
  } else if(obj.userData.kind==='terminal') {
   openPuzzle();
@@ -1737,13 +2092,25 @@ function movePlayer(dt) {
   footstepTimer = 0;
  }
 
- const nx = THREE.MathUtils.clamp(
+ let nx = THREE.MathUtils.clamp(
   camera.position.x+v.x,-9.1,9.1
  );
 
- const nz = THREE.MathUtils.clamp(
+ let nz = THREE.MathUtils.clamp(
   camera.position.z+v.z,-14.3,14.3
  );
+
+ const insideCell = (x,z) => prisonCells.some(cell =>
+  x>cell.minX&&x<cell.maxX&&z>cell.minZ&&z<cell.maxZ
+ );
+ if(levelIndex===0&&!prisonOpen) {
+  if(insideCell(nx,camera.position.z)) nx=camera.position.x;
+  if(insideCell(camera.position.x,nz)) nz=camera.position.z;
+  if(insideCell(nx,nz)) {
+   nx=camera.position.x;
+   nz=camera.position.z;
+  }
+ }
 
  camera.position.x = nx;
 
@@ -1754,6 +2121,24 @@ function movePlayer(dt) {
  }
 
  camera.position.y = 1.7;
+
+ if(levelIndex===5&&!mechanicSolved) {
+  if(collected.size<2) {
+   pressureContact = null;
+  } else {
+   const plate = mechanicTargets.findIndex(target =>
+    Math.abs(camera.position.x-target.position.x)<.72&&
+    Math.abs(camera.position.z-target.position.z)<.72
+   );
+   if(plate!==pressureContact) {
+    pressureContact=plate;
+    if(plate>=0) {
+     activateMechanicTarget(plate);
+     pressureContact=plate;
+    }
+   }
+  }
+ }
 }
 
 // Interaction prompt
@@ -1769,7 +2154,10 @@ function updatePrompt() {
  raycaster.set(origin,dir);
  raycaster.far = 4.2;
 
- const hits = raycaster.intersectObjects(targets,false);
+ const hits = raycaster.intersectObjects(
+  targets.filter(target=>target.visible),
+  false
+ );
 
  if(hits.length) {
   const o = hits[0].object;
@@ -1780,6 +2168,11 @@ function updatePrompt() {
   } else if(o.userData.kind==='keypad') {
    promptEl.textContent =
     `${touchControlsAvailable?'Tap USE':'Press E'} to enter the derivative password`;
+  } else if(o.userData.kind==='mechanic') {
+   promptEl.textContent =
+    `${touchControlsAvailable?'Tap USE':'Press E'} to activate ${o.userData.name}`;
+  } else if(o.userData.kind==='pressure') {
+   promptEl.textContent = `Step onto ${o.userData.name}`;
   } else {
    promptEl.textContent = collected.size===3
     ? `${touchControlsAvailable?'Tap USE':'Press E'} to activate the derivative terminal`
@@ -1801,7 +2194,9 @@ function updatePrompt() {
    ? `Search for two hidden relics (${collected.size}/2), then find the derivative keypad.`
    : cacheUnlocked
     ? 'The chest is open. Search the chamber for the hidden relic.'
-    : 'Two relics found. Find the keypad and solve its derivative password.';
+    : !mechanicSolved
+     ? `Two relics found. Complete the ${ROOM_MECHANICS[levelIndex].name} before using the keypad.`
+     : 'Two relics found. Find the keypad and solve its derivative password.';
  }
 }
 
@@ -1905,10 +2300,14 @@ $('howBtn').onclick = () => {
   <p><b>Touchscreen:</b> use the joystick to move, drag across the
   scene to look around, and tap USE to collect/use.</p>
   <h3>YOUR OBJECTIVE</h3>
-  <p>Find two discreet relics, then locate the derivative
-  keypad. Differentiate and evaluate its three functions;
+  <p>Find two hidden relics and solve the chamber's unique
+  mechanism before using the derivative keypad. Each room uses
+  different controls: books, vials, gears, roots, pressure plates,
+  stars, valves, glyphs, or final seals. Differentiate and evaluate
+  the keypad's three functions;
   enter the results in order as a three-digit password to
-  open the hidden chest. Collect the third relic, solve the
+  open the hidden chest. The prison bars stay closed until
+  its password is accepted. Collect the third relic, solve the
   derivative at the central terminal, then escape through
   the doorway.</p>
   <h3>IMPORTANT</h3>
@@ -2020,6 +2419,14 @@ function animate() {
   door.material.opacity =
    Math.max(.08,door.material.opacity-.012);
  }
+
+ prisonGates.forEach(gate => {
+  if(gate.userData.opening) {
+   gate.position.y = THREE.MathUtils.lerp(
+    gate.position.y,4.2,.065
+   );
+  }
+ });
 
  if(cacheLidPivot?.userData.opening) {
   cacheLidPivot.rotation.x = THREE.MathUtils.lerp(
