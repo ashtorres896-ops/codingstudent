@@ -44,7 +44,7 @@
   </aside>
 
   <div id="crosshair" aria-hidden="true"><i></i><i></i></div>
-  <p id="prompt">Find the three glowing objects, then activate the derivative terminal.</p>
+  <p id="prompt">Search for two hidden relics, then solve the rune tablet riddle to reveal the third.</p>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <div id="mobileControls" class="hidden" aria-label="Touch controls">
@@ -71,7 +71,7 @@
       <div class="title-mark">∂</div>
       <h2>DERIVATIVE<br><em>DIMENSION</em></h2>
       <p class="menu-lede">Ten chambers. Thirty lost relics. One way out.</p>
-      <p class="menu-copy">Explore an abandoned castle, gather its lost relics, restore each chamber's seal with a derivative, and find your way to the final gate.</p>
+      <p class="menu-copy">Search each abandoned chamber for hidden relics, solve its rune riddle to uncover a cache, then restore the seal with a derivative to reach the final gate.</p>
       <div class="menu-actions">
         <button id="playBtn" class="primary-button">ENTER THE DIMENSION <span>↗</span></button>
         <button id="levelBtn" class="secondary-button">CHOOSE A CHAMBER</button>
@@ -116,6 +116,24 @@
       </div>
       <p id="hintText" class="hint-text"></p>
       <p id="feedback" class="feedback" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="riddleScreen" class="screen hidden" aria-modal="true" role="dialog">
+    <div class="dialog-card riddle-card">
+      <button id="closeRiddle" class="close-button" aria-label="Close riddle">×</button>
+      <span class="eyebrow">RUNE TABLET · HIDDEN CACHE</span>
+      <div class="formula-mark">✦</div>
+      <h2>CHAMBER RIDDLE</h2>
+      <p id="riddleQuestion" class="riddle-question"></p>
+      <label for="riddleInput">WHAT AM I?</label>
+      <input id="riddleInput" type="text" autocomplete="off" placeholder="Enter your answer">
+      <div class="puzzle-actions">
+        <button id="submitRiddle" class="primary-button">UNLOCK THE CACHE <span>↗</span></button>
+        <button id="showRiddleHint" class="secondary-button">SHOW HINT</button>
+      </div>
+      <p id="riddleHint" class="hint-text"></p>
+      <p id="riddleFeedback" class="feedback" aria-live="polite"></p>
     </div>
   </section>
 

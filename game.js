@@ -16,6 +16,37 @@ const LEVELS = [
  {name:"The Final Gate",diff:"EXPERT",topic:"Logarithmic Chain Rule",story:"The final seal requires the logarithmic chain rule.",q:"f(x) = ln(x² + 4x)",hint:"For ln(u), the derivative is u'/u. Differentiate the inside first.",answers:["(2x+4)/(x^2+4x)","(2*x+4)/(x^2+4*x)","(2x+4)/(x*(x+4))"]}
 ];
 
+const RIDDLES = [
+ {question:"I count the hours without a voice; my face has hands, but neither can grasp.",answers:["clock","timepiece"],hint:"Look beneath the torch on the far-right wall."},
+ {question:"I wear a spine, yet I have no bones. I keep many voices closed.",answers:["book","books"],hint:"Search at the foot of the left bookshelf."},
+ {question:"I am born in a flask, and fire gives my colors life.",answers:["potion","elixir"],hint:"Check beneath the small table on the left."},
+ {question:"I have teeth but never bite; turn me and I turn another.",answers:["gear","cog"],hint:"Search below the western wall gears."},
+ {question:"I climb without feet and drink only the light.",answers:["vine","ivy","plant"],hint:"Check among the roots on the right wall."},
+ {question:"I can hold a moon yet have no hands; a stone can break my face.",answers:["water","pool","pond"],hint:"Search beside the pool near the left wall."},
+ {question:"I am a road with no stones, drawn by stars for travelers.",answers:["constellation","stars"],hint:"Look beneath the eastern star chart."},
+ {question:"I turn beside my brothers and wake the sleeping machine.",answers:["gear","cog"],hint:"Search behind the lower eastern gear."},
+ {question:"I keep the forgotten still beneath a stone lid.",answers:["tomb","sarcophagus","grave"],hint:"Look beside the eastern sarcophagus."},
+ {question:"I have teeth yet cannot eat; I open doors but never walk.",answers:["key","a key"],hint:"Search at the foot of the final gate."}
+];
+
+const CACHE_SPOTS = [
+ [7.2,-11.2],[-7.6,-.2],[-7.3,-2.5],[-7.2,-7.5],[7.4,5],
+ [-6.7,-2.2], [7.2,-6],[7.2,7],[5.8,-6],[0,-12.5]
+];
+
+const RELIC_SPOTS = [
+ [[-7.2,.9,6.8],[7.2,1.8,-1.2]],
+ [[-8.05,1.1,1.2],[6.8,1.4,8]],
+ [[-5.5,.75,7.2],[7,1.3,-4.5]],
+ [[-7.2,4.2,1],[7.3,.8,-9]],
+ [[-7.2,.8,-6],[7,1.8,2]],
+ [[-5,.45,9],[7,.8,-8]],
+ [[-7,1.2,7],[7,1.2,8]],
+ [[-7.3,4.1,-7],[7,.8,-1]],
+ [[-7.2,1.1,-1],[5,1.2,8]],
+ [[-4.6,1.1,-12],[4.7,1.3,7]]
+];
+
 const ACCENTS = [
  0xc49a5a,0x8d9a72,0x729397,0xb27a4d,0x72885f,
  0x658b96,0x897ca3,0xb56d43,0x968264,0xd3ad62
@@ -24,6 +55,7 @@ const ACCENTS = [
 const mainMenu = $('mainMenu');
 const infoScreen = $('infoScreen');
 const puzzleScreen = $('puzzleScreen');
+const riddleScreen = $('riddleScreen');
 const endScreen = $('endScreen');
 
 const scene = new THREE.Scene();
@@ -74,11 +106,16 @@ let collected = new Set();
 let room = new THREE.Group();
 let door = null;
 let terminal = null;
+let cacheLidPivot = null;
+let cacheGlow = null;
+let secretRelic = null;
 let targets = [];
 let decor = [];
 let yaw = 0;
 let pitch = 0;
 let puzzleOpen = false;
+let riddleOpen = false;
+let riddleSolved = false;
 let started = false;
 let won = false;
 
@@ -238,6 +275,8 @@ function updateHUD() {
   ? 'CHAMBER SEAL OPEN'
   : collected.size===3
    ? 'TERMINAL READY'
+   : collected.size===2
+    ? riddleSolved ? 'FIND THE CACHE RELIC' : 'SOLVE THE RIDDLE'
    : 'SEARCH THE CHAMBER';
 
  $('progress').style.width = `${completed.size*10}%`;
@@ -344,6 +383,11 @@ function buildRoom() {
  collected = new Set();
  door = null;
  terminal = null;
+ cacheLidPivot = null;
+ cacheGlow = null;
+ secretRelic = null;
+ riddleOpen = false;
+ riddleSolved = false;
 
  const accent = ACCENTS[levelIndex];
 
@@ -796,22 +840,96 @@ function buildRoom() {
  coreLight.position.set(0,3.8,5);
  room.add(coreLight);
 
- // Collectible objects
+ // The rune tablet reveals a chest containing the third relic.
+ const tabletX = 7.7;
+ const tabletZ = 8;
+ texturedBox(.85,.18,.72,tabletX,.09,tabletZ,darkStoneMat);
+ mesh(
+  new THREE.BoxGeometry(.8,1.25,.16),
+  ironMat,
+  tabletX,1.08,tabletZ
+ );
+ const tablet = mesh(
+  new THREE.BoxGeometry(.68,1.08,.12),
+  new THREE.MeshStandardMaterial({
+   color:0x34434a,
+   emissive:0x142229,
+   emissiveIntensity:.3,
+   roughness:.74
+  }),
+  tabletX,1.12,tabletZ+.1
+ );
+ tablet.userData.kind = 'riddle';
+ targets.push(tablet);
+ label('RUNE TABLET',tabletX,2.1,tabletZ+.12,'#b3c2bd');
+ for(let rune=0;rune<3;rune++) {
+  mesh(
+   new THREE.TorusGeometry(.09,.018,6,12),
+   brassMat,
+   tabletX,1.45-rune*.29,tabletZ+.18
+  );
+ }
 
- const spots = [
-  [-7,1.15,7],
-  [7,1.15,-1],
-  [-5,1.15,-10],
-  [5,1.15,8],
-  [0,1.15,10],
-  [7,1.15,-9]
- ];
+ const [cacheX,cacheZ] = CACHE_SPOTS[levelIndex];
+ const chest = new THREE.Group();
+ chest.position.set(cacheX,0,cacheZ);
+ room.add(chest);
+ const chestWood = new THREE.MeshStandardMaterial({
+  map:woodTexture,
+  color:0x875b32,
+  roughness:.78
+ });
+ const chestIron = new THREE.MeshStandardMaterial({
+  color:0x51483a,
+  metalness:.7,
+  roughness:.48
+ });
+ const chestGold = new THREE.MeshStandardMaterial({
+  color:0xa27b43,
+  metalness:.72,
+  roughness:.4
+ });
+ const chestBody = new THREE.Mesh(
+  new THREE.BoxGeometry(1.05,.62,.78),
+  chestWood
+ );
+ chestBody.position.y = .32;
+ chest.add(chestBody);
+ for(const x of [-.38,.38]) {
+  const band = new THREE.Mesh(
+   new THREE.BoxGeometry(.1,.68,.81),
+   chestIron
+  );
+  band.position.set(x,.33,0);
+  chest.add(band);
+ }
+ cacheLidPivot = new THREE.Group();
+ cacheLidPivot.position.set(0,.61,-.35);
+ chest.add(cacheLidPivot);
+ const lid = new THREE.Mesh(
+  new THREE.BoxGeometry(1.05,.22,.82),
+  chestWood
+ );
+ lid.position.set(0,.11,.4);
+ cacheLidPivot.add(lid);
+ const lidBand = new THREE.Mesh(
+  new THREE.BoxGeometry(.1,.25,.83),
+  chestIron
+ );
+ lidBand.position.set(0,.11,.4);
+ cacheLidPivot.add(lidBand);
+ const lock = new THREE.Mesh(
+  new THREE.BoxGeometry(.2,.25,.08),
+  chestGold
+ );
+ lock.position.set(0,.27,.41);
+ chest.add(lock);
+ cacheGlow = new THREE.PointLight(0xffcb76,0,3.8);
+ cacheGlow.position.set(cacheX,1.05,cacheZ);
+ room.add(cacheGlow);
 
- const chosen = [
-  spots[(levelIndex*2)%6],
-  spots[(levelIndex*2+2)%6],
-  spots[(levelIndex*2+4)%6]
- ];
+ // Collectibles are tucked into scenery rather than displayed on plinths.
+ const chosen = RELIC_SPOTS[levelIndex];
 
  const keyShape = new THREE.Shape();
  keyShape.moveTo(-.02,.12);
@@ -890,7 +1008,7 @@ function buildRoom() {
  chosen.forEach((p,i) => {
   const r = mesh(
    shapes[i],
-   material(colors[i],0,.56,.52),
+   material(colors[i],0,.68,.42),
    p[0],p[1],p[2]
   );
 
@@ -904,32 +1022,30 @@ function buildRoom() {
   targets.push(r);
 
   const halo = mesh(
-   new THREE.TorusGeometry(.65,.025,8,32),
+   new THREE.TorusGeometry(.25,.012,6,20),
    brassMat,
-   p[0],.12,p[2]
+   p[0],.035,p[2]
   );
 
   halo.rotation.x = Math.PI/2;
 
-  const glow = new THREE.PointLight(colors[i],1.2,2.8);
+  const glow = new THREE.PointLight(colors[i],.28,1.35);
   glow.position.set(p[0],p[1],p[2]);
   room.add(glow);
-
-  mesh(
-   new THREE.CylinderGeometry(.42,.55,.18,24),
-   darkStoneMat,
-   p[0],.12,p[2]
-  );
-
-  const topRing = mesh(
-   new THREE.TorusGeometry(.34,.025,8,32),
-   brassMat,
-   p[0],.34,p[2]
-  );
-
-  topRing.rotation.x = Math.PI/2;
-  decor.push(topRing);
  });
+
+ secretRelic = mesh(
+  shapes[2],
+  material(colors[2],0,.56,.52),
+  cacheX,1.04,cacheZ
+ );
+ secretRelic.userData = {
+  kind:'relic',
+  index:2,
+  name:names[2],
+  baseY:1.04
+ };
+ secretRelic.visible = false;
 
  targets.push(terminal);
 
@@ -979,7 +1095,7 @@ function buildRoom() {
  updateHUD();
 
  promptEl.textContent =
- 'Find the three glowing objects, then activate the derivative terminal.';
+ 'Find two hidden relics, solve the rune tablet riddle, then search for the cache.';
 }
 
 function normalize(s) {
@@ -988,6 +1104,76 @@ function normalize(s) {
   .replace(/[−–]/g,'-')
   .replace(/×/g,'*');
 }
+
+function openRiddle() {
+ if(collected.size<2) {
+  toast(`Find two relics before solving the tablet. Found ${collected.size}/2.`);
+  return;
+ }
+
+ if(riddleSolved) {
+  toast('The tablet is answered. Its hidden chest is open.');
+  return;
+ }
+
+ riddleOpen = true;
+ document.exitPointerLock?.();
+ $('riddleQuestion').textContent = RIDDLES[levelIndex].question;
+ $('riddleInput').value = '';
+ $('riddleFeedback').textContent = '';
+ $('riddleHint').textContent = '';
+ riddleScreen.classList.remove('hidden');
+ $('mobileControls').classList.add('hidden');
+ $('riddleInput').focus();
+}
+
+function closeRiddle() {
+ riddleOpen = false;
+ riddleScreen.classList.add('hidden');
+ if(started) $('mobileControls').classList.remove('hidden');
+}
+
+function submitRiddle() {
+ if(riddleSolved) return;
+
+ const value = normalize($('riddleInput').value);
+
+ if(!value) {
+  $('riddleFeedback').textContent = 'Enter your answer first.';
+  $('riddleFeedback').style.color = '#ff9a9a';
+  return;
+ }
+
+ const valid = RIDDLES[levelIndex].answers.map(normalize);
+
+ if(valid.includes(value)) {
+  riddleSolved = true;
+  cacheLidPivot.userData.opening = true;
+  cacheGlow.intensity = 2.4;
+  secretRelic.visible = true;
+  targets.push(secretRelic);
+  $('riddleFeedback').textContent =
+   'Correct! The hidden chest unlocks and reveals a relic.';
+  $('riddleFeedback').style.color = '#72ffb0';
+  updateHUD();
+  promptEl.textContent =
+   'The chest is open. Search the chamber for the hidden relic.';
+  showToast('Riddle solved — the cache is open!');
+ } else {
+  $('riddleFeedback').textContent =
+   'Not quite. Think about the clue, or ask for a hint.';
+  $('riddleFeedback').style.color = '#ff9a9a';
+ }
+}
+
+$('submitRiddle').onclick = submitRiddle;
+$('riddleInput').addEventListener('keydown',e => {
+ if(e.key==='Enter') submitRiddle();
+});
+$('showRiddleHint').onclick = () => {
+ $('riddleHint').textContent = 'HINT: '+RIDDLES[levelIndex].hint;
+};
+$('closeRiddle').onclick = closeRiddle;
 
 function openPuzzle() {
  if(collected.size<3) {
@@ -1074,7 +1260,7 @@ $('closePuzzle').onclick = closePuzzle;
 // Object interaction
 
 function interact() {
- if(!started||puzzleOpen) return;
+ if(!started||puzzleOpen||riddleOpen) return;
 
  const origin = camera.position.clone();
  const dir = new THREE.Vector3();
@@ -1087,13 +1273,15 @@ function interact() {
  const hits = raycaster.intersectObjects(targets,false);
 
  if(!hits.length) {
-  toast(`Look directly at a glowing object or terminal, then ${interactionHint}.`);
+  toast(`Look at a relic, rune tablet, or terminal, then ${interactionHint}.`);
   return;
  }
 
  const obj = hits[0].object;
 
- if(obj.userData.kind==='relic') {
+ if(obj.userData.kind==='riddle') {
+  openRiddle();
+ } else if(obj.userData.kind==='relic') {
   const id = `${levelIndex}-${obj.userData.index}`;
 
   if(collected.has(id)) return;
@@ -1132,7 +1320,8 @@ document.addEventListener('keyup',e => {
 document.addEventListener('mousemove',e => {
  if(
   document.pointerLockElement!==renderer.domElement||
-  puzzleOpen
+  puzzleOpen||
+  riddleOpen
  ) return;
 
  yaw -= e.movementX*.002;
@@ -1145,7 +1334,7 @@ document.addEventListener('mousemove',e => {
 });
 
 renderer.domElement.addEventListener('pointerdown',e => {
- if(e.pointerType!=='touch'||!started||puzzleOpen) return;
+ if(e.pointerType!=='touch'||!started||puzzleOpen||riddleOpen) return;
 
  activeLookPointer = e.pointerId;
  lastLookX = e.clientX;
@@ -1154,7 +1343,7 @@ renderer.domElement.addEventListener('pointerdown',e => {
 });
 
 renderer.domElement.addEventListener('pointermove',e => {
- if(e.pointerType!=='touch'||e.pointerId!==activeLookPointer||puzzleOpen) return;
+ if(e.pointerType!=='touch'||e.pointerId!==activeLookPointer||puzzleOpen||riddleOpen) return;
 
  yaw -= (e.clientX-lastLookX)*.004;
  pitch -= (e.clientY-lastLookY)*.004;
@@ -1216,11 +1405,12 @@ movePad.addEventListener('pointercancel',stopMobileMove);
 $('interactBtn').addEventListener('click',interact);
 
 renderer.domElement.addEventListener('click',e => {
- if(started&&!puzzleOpen&&!mainMenu.classList.contains('hidden')) return;
+ if(started&&!puzzleOpen&&!riddleOpen&&!mainMenu.classList.contains('hidden')) return;
 
  if(
   started&&
   !puzzleOpen&&
+  !riddleOpen&&
   e.pointerType==='mouse'&&
   matchMedia('(any-pointer: fine)').matches
  ) {
@@ -1234,6 +1424,7 @@ function movePlayer(dt) {
  if(
   !started||
   puzzleOpen||
+  riddleOpen||
   !mainMenu.classList.contains('hidden')
  ) return;
 
@@ -1280,7 +1471,7 @@ function movePlayer(dt) {
 // Interaction prompt
 
 function updatePrompt() {
- if(!started||puzzleOpen) return;
+ if(!started||puzzleOpen||riddleOpen) return;
 
  const origin = camera.position.clone();
  const dir = new THREE.Vector3();
@@ -1295,12 +1486,17 @@ function updatePrompt() {
  if(hits.length) {
   const o = hits[0].object;
 
-  promptEl.textContent =
-   o.userData.kind==='relic'
-    ? `${touchControlsAvailable?'Tap USE':'Press E'} to collect ${o.userData.name}`
-    : collected.size===3
-     ? `${touchControlsAvailable?'Tap USE':'Press E'} to activate the derivative terminal`
-     : 'Find all 3 glowing objects before using the terminal.';
+  if(o.userData.kind==='relic') {
+   promptEl.textContent =
+    `${touchControlsAvailable?'Tap USE':'Press E'} to collect ${o.userData.name}`;
+  } else if(o.userData.kind==='riddle') {
+   promptEl.textContent =
+    `${touchControlsAvailable?'Tap USE':'Press E'} to read the rune tablet`;
+  } else {
+   promptEl.textContent = collected.size===3
+    ? `${touchControlsAvailable?'Tap USE':'Press E'} to activate the derivative terminal`
+    : 'Find two relics and solve the rune tablet riddle first.';
+  }
 
  } else if(collected.size===3&&!completed.has(levelIndex)) {
   promptEl.textContent =
@@ -1311,8 +1507,11 @@ function updatePrompt() {
    'Exit unlocked — walk through the doorway.';
 
  } else {
-  promptEl.textContent =
-   `Explore the chamber. Objects found: ${collected.size}/3.`;
+  promptEl.textContent = collected.size<2
+   ? `Search the chamber for two hidden relics (${collected.size}/2); the rune tablet reveals the last.`
+   : riddleSolved
+    ? 'The chest is open. Search the chamber for the hidden relic.'
+    : 'Two relics found. Find the rune tablet and solve its riddle.';
  }
 }
 
@@ -1373,15 +1572,15 @@ $('howBtn').onclick = () => {
   <p><b>Touchscreen:</b> use the joystick to move, drag across the
   scene to look around, and tap USE to collect/use.</p>
   <h3>YOUR OBJECTIVE</h3>
-  <p>Each chamber contains three hidden objects:
-  an Iron Key, a Golden Gear, and a Royal Sigil.
-  Find all three, then look at the central terminal
-  and press E. Solve the derivative question to unlock
-  the exit. Walk through the doorway to continue.</p>
+  <p>Find two discreet relics, then locate the rune tablet.
+  Solve its chamber-specific riddle to open a hidden chest
+  and reveal the third relic. Collect all three, solve the
+  derivative at the central terminal, then walk through
+  the doorway to continue.</p>
   <h3>IMPORTANT</h3>
-  <p>Look directly at an object with the crosshair
-  before pressing E. Hints are available at each
-  derivative terminal.</p>`
+  <p>Look directly at an object with the crosshair before
+  pressing E. Riddle and derivative hints are available,
+  but the relics are no longer marked by bright beams.</p>`
  );
 };
 
@@ -1484,6 +1683,12 @@ function animate() {
 
   door.material.opacity =
    Math.max(.08,door.material.opacity-.012);
+ }
+
+ if(cacheLidPivot?.userData.opening) {
+  cacheLidPivot.rotation.x = THREE.MathUtils.lerp(
+   cacheLidPivot.rotation.x,-Math.PI/2,.12
+  );
  }
 
  if(started&&completed.has(levelIndex)&&camera.position.z< -14.0) {
