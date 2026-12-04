@@ -456,7 +456,10 @@ function playEffect(name) {
   seal:{notes:[330,440,554,784],gap:.13,duration:.3,volume:.11,waveform:'sine'},
   denied:{notes:[185,155],gap:.12,duration:.16,volume:.07,waveform:'triangle'},
   step:{notes:[82],gap:0,duration:.075,volume:.035,waveform:'triangle'},
-  transition:{notes:[523,659,784],gap:.12,duration:.22,volume:.08,waveform:'sine'}
+  transition:{notes:[523,659,784],gap:.12,duration:.22,volume:.08,waveform:'sine'},
+  ui:{notes:[440],gap:0,duration:.06,volume:.045,waveform:'sine'},
+  victory:{notes:[392,523,659,784,1047],gap:.12,duration:.28,volume:.12,waveform:'triangle'},
+  door:{notes:[196,247,294],gap:.09,duration:.18,volume:.075,waveform:'triangle'}
  };
  const pattern = patterns[name];
  if(!pattern) return;
@@ -1730,9 +1733,13 @@ $('codeInput').addEventListener('keydown',e => {
  if(e.key==='Enter') submitCacheCode();
 });
 $('showCodeHint').onclick = () => {
+ playEffect('ui');
  $('codeHint').textContent = 'HINT: '+CACHE_CODES[levelIndex].hint;
 };
-$('closeCode').onclick = closeCodePuzzle;
+$('closeCode').onclick = () => {
+ playEffect('ui');
+ closeCodePuzzle();
+};
 
 function openPuzzle() {
  if(collected.size<3) {
@@ -1783,6 +1790,7 @@ function submitAnswer() {
 
   door.userData.opening = true;
   playEffect('seal');
+  playEffect('door');
 
   $('feedback').textContent =
   'CORRECT! The seal is powered and the exit is open.';
@@ -1812,11 +1820,15 @@ $('answerInput').addEventListener('keydown',e => {
 });
 
 $('showHint').onclick = () => {
+ playEffect('ui');
  $('hintText').textContent =
  'HINT: '+LEVELS[levelIndex].hint;
 };
 
-$('closePuzzle').onclick = closePuzzle;
+$('closePuzzle').onclick = () => {
+ playEffect('ui');
+ closePuzzle();
+};
 
 // Object interaction
 
@@ -1903,6 +1915,7 @@ function activateMechanicTarget(index) {
   }
   gearTurns[index]++;
   target.userData.assembly.rotation.z += Math.PI/2;
+  playEffect('collect');
   if(gearTurns[index]===mechanic.turns[index]) {
    target.userData.aligned = true;
    if(mechanicTargets.every(item=>item.userData.aligned)) finishRoomMechanic();
@@ -2039,6 +2052,7 @@ function interact() {
  );
 
  if(!hits.length) {
+  playEffect('ui');
   toast(`Look at a relic, derivative keypad, or terminal, then ${interactionHint}.`);
   return;
  }
@@ -2351,6 +2365,7 @@ function nextLevel() {
   started = false;
   $('mobileControls').classList.add('hidden');
   document.exitPointerLock?.();
+  playEffect('victory');
 
   $('finalStats').textContent =
    '10 / 10 chambers completed · 30 objects recovered';
@@ -2391,7 +2406,10 @@ function enterCurrentLevel() {
  showToast(`Chamber ${levelIndex+1}: ${LEVELS[levelIndex].topic}`);
 }
 
-$('enterLevelBtn').onclick = enterCurrentLevel;
+$('enterLevelBtn').onclick = () => {
+ playEffect('ui');
+ enterCurrentLevel();
+};
 
 function startAt(index) {
  levelIndex = index;
@@ -2435,11 +2453,13 @@ renderStoryPage();
 
 $('storyBack').onclick = () => {
  if(storyPage===0) return;
+ playEffect('ui');
  storyPage--;
  renderStoryPage();
 };
 
 $('storyContinue').onclick = () => {
+ playEffect('ui');
  if(storyPage<STORY_PAGES.length-1) {
   ensureAudio();
   storyPage++;
@@ -2449,7 +2469,10 @@ $('storyContinue').onclick = () => {
  }
 };
 
-$('storySkip').onclick = continueToMenu;
+$('storySkip').onclick = () => {
+ playEffect('ui');
+ continueToMenu();
+};
 
 function showInfo(title,html) {
  $('infoTitle').textContent = title;
@@ -2458,6 +2481,7 @@ function showInfo(title,html) {
 }
 
 $('howBtn').onclick = () => {
+ playEffect('ui');
  showInfo(
   'HOW TO PLAY',
   `<h3>CONTROLS</h3>
@@ -2485,6 +2509,7 @@ $('howBtn').onclick = () => {
 };
 
 $('creditsBtn').onclick = () => {
+ playEffect('ui');
  showInfo(
   'CREDITS',
   `<h3>DERIVATIVE DIMENSION</h3>
@@ -2496,12 +2521,14 @@ $('creditsBtn').onclick = () => {
 };
 
 $('infoBack').onclick = () => {
+ playEffect('ui');
  infoScreen.classList.add('hidden');
 };
 
 // Level selection
 
 $('levelBtn').onclick = () => {
+ playEffect('ui');
  let html = '<p>Choose a chamber you have unlocked.</p><div class="levelGrid">';
 
  for(let i=0;i<10;i++) {
@@ -2518,17 +2545,20 @@ $('levelBtn').onclick = () => {
 
  $('infoBody').querySelectorAll('[data-level]').forEach(b => {
   b.addEventListener('click',() => {
+   playEffect('ui');
    startAt(Number(b.dataset.level));
   });
  });
 };
 
 $('playBtn').onclick = () => {
+ playEffect('ui');
  ensureAudio();
  startAt(completed.size?Math.min(completed.size,9):0);
 };
 
 $('returnMenu').onclick = () => {
+ playEffect('ui');
  endScreen.classList.add('hidden');
  mainMenu.classList.remove('hidden');
  started = false;
