@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#100d09">
-  <meta name="description" content="Explore ten torchlit medieval chambers and solve derivative puzzles in a first-person 3D escape room.">
+  <meta name="description" content="Find hidden relics, solve derivative passwords, and escape ten torchlit medieval calculus chambers.">
   <title>Derivative Dimension — Medieval 3D Escape Room</title>
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
@@ -44,7 +44,7 @@
   </aside>
 
   <div id="crosshair" aria-hidden="true"><i></i><i></i></div>
-  <p id="prompt">Search for two hidden relics, then solve the rune tablet riddle to reveal the third.</p>
+  <p id="prompt">Find two hidden relics, solve the derivative password at the keypad, then search for the cache.</p>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <div id="mobileControls" class="hidden" aria-label="Touch controls">
@@ -71,7 +71,7 @@
       <div class="title-mark">∂</div>
       <h2>DERIVATIVE<br><em>DIMENSION</em></h2>
       <p class="menu-lede">Ten chambers. Thirty lost relics. One way out.</p>
-      <p class="menu-copy">Search each abandoned chamber for hidden relics, solve its rune riddle to uncover a cache, then restore the seal with a derivative to reach the final gate.</p>
+      <p class="menu-copy">Search each abandoned chamber for hidden relics, calculate a three-digit derivative password to unlock its cache, then solve the final derivative seal to escape.</p>
       <div class="menu-actions">
         <button id="playBtn" class="primary-button">ENTER THE DIMENSION <span>↗</span></button>
         <button id="levelBtn" class="secondary-button">CHOOSE A CHAMBER</button>
@@ -119,21 +119,21 @@
     </div>
   </section>
 
-  <section id="riddleScreen" class="screen hidden" aria-modal="true" role="dialog">
-    <div class="dialog-card riddle-card">
-      <button id="closeRiddle" class="close-button" aria-label="Close riddle">×</button>
-      <span class="eyebrow">RUNE TABLET · HIDDEN CACHE</span>
+  <section id="codeScreen" class="screen hidden" aria-modal="true" role="dialog">
+    <div class="dialog-card code-card">
+      <button id="closeCode" class="close-button" aria-label="Close derivative keypad">×</button>
+      <span class="eyebrow">DERIVATIVE KEYPAD · HIDDEN CACHE</span>
       <div class="formula-mark">✦</div>
-      <h2>CHAMBER RIDDLE</h2>
-      <p id="riddleQuestion" class="riddle-question"></p>
-      <label for="riddleInput">WHAT AM I?</label>
-      <input id="riddleInput" type="text" autocomplete="off" placeholder="Enter your answer">
+      <h2>DERIVATIVE CODE</h2>
+      <p id="codeQuestion" class="code-question"></p>
+      <label for="codeInput">ENTER THE THREE-DIGIT PASSWORD</label>
+      <input id="codeInput" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="000">
       <div class="puzzle-actions">
-        <button id="submitRiddle" class="primary-button">UNLOCK THE CACHE <span>↗</span></button>
-        <button id="showRiddleHint" class="secondary-button">SHOW HINT</button>
+        <button id="submitCode" class="primary-button">UNLOCK THE CACHE <span>↗</span></button>
+        <button id="showCodeHint" class="secondary-button">SHOW HINT</button>
       </div>
-      <p id="riddleHint" class="hint-text"></p>
-      <p id="riddleFeedback" class="feedback" aria-live="polite"></p>
+      <p id="codeHint" class="hint-text"></p>
+      <p id="codeFeedback" class="feedback" aria-live="polite"></p>
     </div>
   </section>
 

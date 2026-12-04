@@ -1,6 +1,6 @@
 # Derivative Dimension
 
-A torchlit medieval first-person 3D escape-room game with ten derivative challenges, chamber-specific riddles, hidden cache relics, procedural stone and wood textures, and themed scenery.
+A torchlit medieval first-person 3D calculus escape room with ten chambers, hidden relics, derivative-based password locks, procedural textures, and themed scenery.
 
 ## Files
 
@@ -27,16 +27,16 @@ doesn't need downloaded art assets.
 
 - **W / A / S / D** or **arrow keys** — move
 - **Mouse** — look around
-- **E** — collect an object, read the rune tablet, or use the terminal
+- **E** — collect an object, use the derivative keypad, or activate the terminal
 - **Esc** — release mouse pointer
 
 ### Phones and tablets
 
 - **On-screen joystick** — move
 - **Drag across the scene** — look around
-- **USE** — collect an object, read the rune tablet, or use the terminal
+- **USE** — collect an object, use the derivative keypad, or activate the terminal
 
 The layout and touch controls adapt to smaller screens. On a touchscreen
 computer, keyboard and mouse controls remain available too.
 
-Find two discreet relics in each chamber, locate the rune tablet, and solve its riddle to open the hidden cache. Collect the revealed third relic, solve the derivative at the terminal, and walk through the exit. Optional hints are available for both riddles and derivative challenges.
+Find two small, unmarked relics in each chamber. Locate the derivative keypad, differentiate and evaluate its three functions, then enter the results in order as a three-digit password to open the hidden cache. Collect the final relic and solve the chamber's derivative seal to escape. Hints are available for both puzzles.

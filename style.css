@@ -313,15 +313,15 @@ kbd {
 .levelGrid button:disabled { opacity: .4; cursor: not-allowed; }
 
 .puzzle-card { width: min(600px, calc(100vw - 32px)); }
-.riddle-card { width: min(560px, calc(100vw - 32px)); }
+.code-card { width: min(600px, calc(100vw - 32px)); }
 .puzzle-card .eyebrow { padding-right: 28px; }
 .formula-mark { display: inline-block; margin-top: 23px; padding: 7px 10px; border: 1px solid rgba(173,135,79,.4); background: rgba(111,80,43,.14); color: #e3c88f; font: 11px "DM Mono", monospace; }
 .puzzle-story { margin: 0 0 18px; color: #c2b292; font-size: 12px; line-height: 1.7; }
-.riddle-question { margin: 18px 0 22px; padding: 17px; border-left: 2px solid var(--gold); background: rgba(111,80,43,.13); color: #f1e7d4; font: italic 17px/1.65 "Playfair Display", serif; }
+.code-question { margin: 18px 0 22px; padding: 15px; border-left: 2px solid var(--gold); background: rgba(111,80,43,.13); color: #f1e7d4; font: 11px/1.8 "DM Mono", monospace; white-space: pre-line; overflow-wrap: anywhere; }
 .math-problem { margin: 0 0 22px; padding: 16px 17px; border-left: 2px solid var(--gold); background: rgba(111,80,43,.13); color: #f1e7d4; font: 500 20px "DM Mono", monospace; }
-.puzzle-card label, .riddle-card label { display: block; margin-bottom: 8px; color: #b49c73; font: 8px "DM Mono", monospace; letter-spacing: .14em; }
-.puzzle-card input, .riddle-card input { width: 100%; min-height: 47px; padding: 0 13px; border: 1px solid rgba(173,135,79,.38); outline: 0; background: rgba(15,11,8,.9); color: #f0e5d1; font: 13px "DM Mono", monospace; }
-.puzzle-card input:focus, .riddle-card input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(211,170,105,.1); }
+.puzzle-card label, .code-card label { display: block; margin-bottom: 8px; color: #b49c73; font: 8px "DM Mono", monospace; letter-spacing: .14em; }
+.puzzle-card input, .code-card input { width: 100%; min-height: 47px; padding: 0 13px; border: 1px solid rgba(173,135,79,.38); outline: 0; background: rgba(15,11,8,.9); color: #f0e5d1; font: 13px "DM Mono", monospace; }
+.puzzle-card input:focus, .code-card input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(211,170,105,.1); }
 .puzzle-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
 .puzzle-actions .primary-button { flex: 1; }
 .hint-text { min-height: 20px; margin: 13px 0 0; color: #f1d27d; font-size: 11px; line-height: 1.55; }
@@ -432,7 +432,7 @@ kbd {
   .hud-brand h1 { max-width: 102px; font-size: 7px; }
   .inventory-panel { top: 84px; }
   .math-problem { font-size: 16px; overflow-wrap: anywhere; }
-  .riddle-question { font-size: 15px; }
+  .code-question { font-size: 10px; padding: 12px; }
   .menu-links { margin-top: 17px; }
   .menu-foot { gap: 6px; font-size: 6px; }
 }

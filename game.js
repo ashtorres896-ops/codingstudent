@@ -16,17 +16,17 @@ const LEVELS = [
  {name:"The Final Gate",diff:"EXPERT",topic:"Logarithmic Chain Rule",story:"The final seal requires the logarithmic chain rule.",q:"f(x) = ln(x² + 4x)",hint:"For ln(u), the derivative is u'/u. Differentiate the inside first.",answers:["(2x+4)/(x^2+4x)","(2*x+4)/(x^2+4*x)","(2x+4)/(x*(x+4))"]}
 ];
 
-const RIDDLES = [
- {question:"I count the hours without a voice; my face has hands, but neither can grasp.",answers:["clock","timepiece"],hint:"Look beneath the torch on the far-right wall."},
- {question:"I wear a spine, yet I have no bones. I keep many voices closed.",answers:["book","books"],hint:"Search at the foot of the left bookshelf."},
- {question:"I am born in a flask, and fire gives my colors life.",answers:["potion","elixir"],hint:"Check beneath the small table on the left."},
- {question:"I have teeth but never bite; turn me and I turn another.",answers:["gear","cog"],hint:"Search below the western wall gears."},
- {question:"I climb without feet and drink only the light.",answers:["vine","ivy","plant"],hint:"Check among the roots on the right wall."},
- {question:"I can hold a moon yet have no hands; a stone can break my face.",answers:["water","pool","pond"],hint:"Search beside the pool near the left wall."},
- {question:"I am a road with no stones, drawn by stars for travelers.",answers:["constellation","stars"],hint:"Look beneath the eastern star chart."},
- {question:"I turn beside my brothers and wake the sleeping machine.",answers:["gear","cog"],hint:"Search behind the lower eastern gear."},
- {question:"I keep the forgotten still beneath a stone lid.",answers:["tomb","sarcophagus","grave"],hint:"Look beside the eastern sarcophagus."},
- {question:"I have teeth yet cannot eat; I open doors but never walk.",answers:["key","a key"],hint:"Search at the foot of the final gate."}
+const CACHE_CODES = [
+ {question:"Differentiate each function, evaluate at the given x, and enter the three answers in order:\n1) f(x) = x^2; f'(2) = ?\n2) g(x) = 3x; g'(2) = ?\n3) h(x) = x^3; h'(1) = ?",code:"433",hint:"Use the power rule. For a linear function, its derivative is its coefficient."},
+ {question:"Differentiate each function, evaluate at the given x, and enter the three answers in order:\n1) f(x) = 2x^2 + 1; f'(1) = ?\n2) g(x) = 5x + 7; g'(1) = ?\n3) h(x) = x^3 - 2x; h'(1) = ?",code:"451",hint:"Differentiate each term separately; constants disappear."},
+ {question:"Differentiate each function, evaluate at the given x, and enter the three answers in order:\n1) f(x) = sin(x); f'(0) = ?\n2) g(x) = 2cos(x); g'(0) = ?\n3) h(x) = 3sin(2x); h'(0) = ?",code:"106",hint:"Use (sin x)' = cos x and (cos x)' = -sin x. Remember the inner derivative for sin(2x)."},
+ {question:"Differentiate each function, evaluate at the given x, and enter the three answers in order:\n1) f(x) = e^(2x); f'(0) = ?\n2) g(x) = 3ln(x); g'(1) = ?\n3) h(x) = 4x^2; h'(1) = ?",code:"238",hint:"Use the chain rule for e^(2x), (ln x)' = 1/x, and the power rule."},
+ {question:"Differentiate each function, evaluate at the given x, and enter the three answers in order:\n1) f(x) = (x + 1)(x + 2); f'(1) = ?\n2) g(x) = (x + 1)^2; g'(1) = ?\n3) h(x) = x(x + 3); h'(1) = ?",code:"545",hint:"Apply the product rule: (uv)' = u'v + uv'."},
+ {question:"Differentiate each function, evaluate at the given x, and enter the three answers in order. Simplify first where helpful:\n1) f(x) = x^2/x; f'(2) = ?\n2) g(x) = 2x/x; g'(2) = ?\n3) h(x) = 3x^2/(3x); h'(2) = ?",code:"101",hint:"Each quotient can be simplified for x != 0 before differentiating."},
+ {question:"Differentiate each function, evaluate at the given x, and enter the three answers in order:\n1) f(x) = (2x + 1)^2; f'(0) = ?\n2) g(x) = (3x + 1)^3; g'(0) = ?\n3) h(x) = sin(2x); h'(0) = ?",code:"492",hint:"Use the chain rule: differentiate the outside, then multiply by the derivative of the inside."},
+ {question:"Differentiate each function, evaluate at the given x, and enter the three answers in order:\n1) f(x) = sin(2x); f'(0) = ?\n2) g(x) = cos(3x); g'(0) = ?\n3) h(x) = sin(x^2); h'(0) = ?",code:"200",hint:"Use the chain rule, and remember sin(0) = 0 and cos(0) = 1."},
+ {question:"Differentiate each function, evaluate at the given x, and enter the three answers in order:\n1) f(x) = x*e^x; f'(0) = ?\n2) g(x) = 3x*e^x; g'(0) = ?\n3) h(x) = 2x^2*e^x; h'(0) = ?",code:"130",hint:"Use the product rule. At x = 0, e^x = 1."},
+ {question:"Differentiate each function, evaluate at the given x, and enter the three answers in order:\n1) f(x) = ln(x^2 + 1); f'(1) = ?\n2) g(x) = ln(x + 1); g'(0) = ?\n3) h(x) = ln(e^x); h'(0) = ?",code:"111",hint:"For ln(u), use u'/u. You can also simplify ln(e^x) = x."}
 ];
 
 const CACHE_SPOTS = [
@@ -55,7 +55,7 @@ const ACCENTS = [
 const mainMenu = $('mainMenu');
 const infoScreen = $('infoScreen');
 const puzzleScreen = $('puzzleScreen');
-const riddleScreen = $('riddleScreen');
+const codeScreen = $('codeScreen');
 const endScreen = $('endScreen');
 
 const scene = new THREE.Scene();
@@ -114,8 +114,8 @@ let decor = [];
 let yaw = 0;
 let pitch = 0;
 let puzzleOpen = false;
-let riddleOpen = false;
-let riddleSolved = false;
+let codeOpen = false;
+let cacheUnlocked = false;
 let started = false;
 let won = false;
 
@@ -276,7 +276,7 @@ function updateHUD() {
   : collected.size===3
    ? 'TERMINAL READY'
    : collected.size===2
-    ? riddleSolved ? 'FIND THE CACHE RELIC' : 'SOLVE THE RIDDLE'
+    ? cacheUnlocked ? 'FIND THE CACHE RELIC' : 'SOLVE DERIVATIVE CODE'
    : 'SEARCH THE CHAMBER';
 
  $('progress').style.width = `${completed.size*10}%`;
@@ -386,8 +386,8 @@ function buildRoom() {
  cacheLidPivot = null;
  cacheGlow = null;
  secretRelic = null;
- riddleOpen = false;
- riddleSolved = false;
+ codeOpen = false;
+ cacheUnlocked = false;
 
  const accent = ACCENTS[levelIndex];
 
@@ -840,7 +840,7 @@ function buildRoom() {
  coreLight.position.set(0,3.8,5);
  room.add(coreLight);
 
- // The rune tablet reveals a chest containing the third relic.
+ // The derivative keypad unlocks a chest containing the third relic.
  const tabletX = 7.7;
  const tabletZ = 8;
  texturedBox(.85,.18,.72,tabletX,.09,tabletZ,darkStoneMat);
@@ -859,9 +859,9 @@ function buildRoom() {
   }),
   tabletX,1.12,tabletZ+.1
  );
- tablet.userData.kind = 'riddle';
+ tablet.userData.kind = 'keypad';
  targets.push(tablet);
- label('RUNE TABLET',tabletX,2.1,tabletZ+.12,'#b3c2bd');
+ label('DERIVATIVE KEYPAD',tabletX,2.1,tabletZ+.12,'#b3c2bd');
  for(let rune=0;rune<3;rune++) {
   mesh(
    new THREE.TorusGeometry(.09,.018,6,12),
@@ -1008,9 +1008,10 @@ function buildRoom() {
  chosen.forEach((p,i) => {
   const r = mesh(
    shapes[i],
-   material(colors[i],0,.68,.42),
+   material(colors[i],0,.82,.22),
    p[0],p[1],p[2]
   );
+  r.scale.setScalar(.72);
 
   r.userData = {
    kind:'relic',
@@ -1021,17 +1022,6 @@ function buildRoom() {
 
   targets.push(r);
 
-  const halo = mesh(
-   new THREE.TorusGeometry(.25,.012,6,20),
-   brassMat,
-   p[0],.035,p[2]
-  );
-
-  halo.rotation.x = Math.PI/2;
-
-  const glow = new THREE.PointLight(colors[i],.28,1.35);
-  glow.position.set(p[0],p[1],p[2]);
-  room.add(glow);
  });
 
  secretRelic = mesh(
@@ -1095,7 +1085,7 @@ function buildRoom() {
  updateHUD();
 
  promptEl.textContent =
- 'Find two hidden relics, solve the rune tablet riddle, then search for the cache.';
+ 'Find two hidden relics, solve the derivative password at the keypad, then search for the cache.';
 }
 
 function normalize(s) {
@@ -1105,75 +1095,73 @@ function normalize(s) {
   .replace(/×/g,'*');
 }
 
-function openRiddle() {
+function openCodePuzzle() {
  if(collected.size<2) {
-  toast(`Find two relics before solving the tablet. Found ${collected.size}/2.`);
+  toast(`Find two relics before entering the code. Found ${collected.size}/2.`);
   return;
  }
 
- if(riddleSolved) {
-  toast('The tablet is answered. Its hidden chest is open.');
+ if(cacheUnlocked) {
+  toast('The derivative code is accepted. Its hidden chest is open.');
   return;
  }
 
- riddleOpen = true;
+ codeOpen = true;
  document.exitPointerLock?.();
- $('riddleQuestion').textContent = RIDDLES[levelIndex].question;
- $('riddleInput').value = '';
- $('riddleFeedback').textContent = '';
- $('riddleHint').textContent = '';
- riddleScreen.classList.remove('hidden');
+ $('codeQuestion').textContent = CACHE_CODES[levelIndex].question;
+ $('codeInput').value = '';
+ $('codeFeedback').textContent = '';
+ $('codeHint').textContent = '';
+ codeScreen.classList.remove('hidden');
  $('mobileControls').classList.add('hidden');
- $('riddleInput').focus();
+ $('codeInput').focus();
 }
 
-function closeRiddle() {
- riddleOpen = false;
- riddleScreen.classList.add('hidden');
+function closeCodePuzzle() {
+ codeOpen = false;
+ codeScreen.classList.add('hidden');
  if(started) $('mobileControls').classList.remove('hidden');
 }
 
-function submitRiddle() {
- if(riddleSolved) return;
+function submitCacheCode() {
+ if(cacheUnlocked) return;
 
- const value = normalize($('riddleInput').value);
+ const value = normalize($('codeInput').value);
 
  if(!value) {
-  $('riddleFeedback').textContent = 'Enter your answer first.';
-  $('riddleFeedback').style.color = '#ff9a9a';
+  $('codeFeedback').textContent = 'Enter the three-digit code first.';
+  $('codeFeedback').style.color = '#ff9a9a';
   return;
  }
 
- const valid = RIDDLES[levelIndex].answers.map(normalize);
-
- if(valid.includes(value)) {
-  riddleSolved = true;
+ if(value===CACHE_CODES[levelIndex].code) {
+  cacheUnlocked = true;
   cacheLidPivot.userData.opening = true;
   cacheGlow.intensity = 2.4;
   secretRelic.visible = true;
   targets.push(secretRelic);
-  $('riddleFeedback').textContent =
-   'Correct! The hidden chest unlocks and reveals a relic.';
-  $('riddleFeedback').style.color = '#72ffb0';
+  $('codeFeedback').textContent =
+   'Correct! The derivative password unlocks the hidden cache.';
+  $('codeFeedback').style.color = '#72ffb0';
   updateHUD();
   promptEl.textContent =
    'The chest is open. Search the chamber for the hidden relic.';
-  showToast('Riddle solved — the cache is open!');
+  showToast('Derivative code accepted — cache unlocked!');
  } else {
-  $('riddleFeedback').textContent =
-   'Not quite. Think about the clue, or ask for a hint.';
-  $('riddleFeedback').style.color = '#ff9a9a';
+  $('codeFeedback').textContent =
+   'Wrong code. Differentiate and evaluate each line, then try again.';
+  $('codeFeedback').style.color = '#ff9a9a';
  }
 }
 
-$('submitRiddle').onclick = submitRiddle;
-$('riddleInput').addEventListener('keydown',e => {
- if(e.key==='Enter') submitRiddle();
+$('submitCode').onclick = submitCacheCode;
+$('codeInput').addEventListener('keydown',e => {
+ if(e.key==='Enter') submitCacheCode();
 });
-$('showRiddleHint').onclick = () => {
- $('riddleHint').textContent = 'HINT: '+RIDDLES[levelIndex].hint;
+$('showCodeHint').onclick = () => {
+ $('codeHint').textContent = 'HINT: '+CACHE_CODES[levelIndex].hint;
 };
-$('closeRiddle').onclick = closeRiddle;
+$('closeCode').onclick = closeCodePuzzle;
 
 function openPuzzle() {
  if(collected.size<3) {
@@ -1260,7 +1248,7 @@ $('closePuzzle').onclick = closePuzzle;
 // Object interaction
 
 function interact() {
- if(!started||puzzleOpen||riddleOpen) return;
+ if(!started||puzzleOpen||codeOpen) return;
 
  const origin = camera.position.clone();
  const dir = new THREE.Vector3();
@@ -1273,14 +1261,14 @@ function interact() {
  const hits = raycaster.intersectObjects(targets,false);
 
  if(!hits.length) {
-  toast(`Look at a relic, rune tablet, or terminal, then ${interactionHint}.`);
+  toast(`Look at a relic, derivative keypad, or terminal, then ${interactionHint}.`);
   return;
  }
 
  const obj = hits[0].object;
 
- if(obj.userData.kind==='riddle') {
-  openRiddle();
+ if(obj.userData.kind==='keypad') {
+  openCodePuzzle();
  } else if(obj.userData.kind==='relic') {
   const id = `${levelIndex}-${obj.userData.index}`;
 
@@ -1321,7 +1309,7 @@ document.addEventListener('mousemove',e => {
  if(
   document.pointerLockElement!==renderer.domElement||
   puzzleOpen||
-  riddleOpen
+  codeOpen
  ) return;
 
  yaw -= e.movementX*.002;
@@ -1334,7 +1322,7 @@ document.addEventListener('mousemove',e => {
 });
 
 renderer.domElement.addEventListener('pointerdown',e => {
- if(e.pointerType!=='touch'||!started||puzzleOpen||riddleOpen) return;
+ if(e.pointerType!=='touch'||!started||puzzleOpen||codeOpen) return;
 
  activeLookPointer = e.pointerId;
  lastLookX = e.clientX;
@@ -1343,7 +1331,7 @@ renderer.domElement.addEventListener('pointerdown',e => {
 });
 
 renderer.domElement.addEventListener('pointermove',e => {
- if(e.pointerType!=='touch'||e.pointerId!==activeLookPointer||puzzleOpen||riddleOpen) return;
+ if(e.pointerType!=='touch'||e.pointerId!==activeLookPointer||puzzleOpen||codeOpen) return;
 
  yaw -= (e.clientX-lastLookX)*.004;
  pitch -= (e.clientY-lastLookY)*.004;
@@ -1405,12 +1393,12 @@ movePad.addEventListener('pointercancel',stopMobileMove);
 $('interactBtn').addEventListener('click',interact);
 
 renderer.domElement.addEventListener('click',e => {
- if(started&&!puzzleOpen&&!riddleOpen&&!mainMenu.classList.contains('hidden')) return;
+ if(started&&!puzzleOpen&&!codeOpen&&!mainMenu.classList.contains('hidden')) return;
 
  if(
   started&&
   !puzzleOpen&&
-  !riddleOpen&&
+  !codeOpen&&
   e.pointerType==='mouse'&&
   matchMedia('(any-pointer: fine)').matches
  ) {
@@ -1424,7 +1412,7 @@ function movePlayer(dt) {
  if(
   !started||
   puzzleOpen||
-  riddleOpen||
+  codeOpen||
   !mainMenu.classList.contains('hidden')
  ) return;
 
@@ -1471,7 +1459,7 @@ function movePlayer(dt) {
 // Interaction prompt
 
 function updatePrompt() {
- if(!started||puzzleOpen||riddleOpen) return;
+ if(!started||puzzleOpen||codeOpen) return;
 
  const origin = camera.position.clone();
  const dir = new THREE.Vector3();
@@ -1489,13 +1477,15 @@ function updatePrompt() {
   if(o.userData.kind==='relic') {
    promptEl.textContent =
     `${touchControlsAvailable?'Tap USE':'Press E'} to collect ${o.userData.name}`;
-  } else if(o.userData.kind==='riddle') {
+  } else if(o.userData.kind==='keypad') {
    promptEl.textContent =
-    `${touchControlsAvailable?'Tap USE':'Press E'} to read the rune tablet`;
+    `${touchControlsAvailable?'Tap USE':'Press E'} to enter the derivative password`;
   } else {
    promptEl.textContent = collected.size===3
     ? `${touchControlsAvailable?'Tap USE':'Press E'} to activate the derivative terminal`
-    : 'Find two relics and solve the rune tablet riddle first.';
+    : cacheUnlocked
+     ? 'Search the chamber for the relic released by the derivative code.'
+     : 'Find two relics and enter the derivative password at the keypad.';
   }
 
  } else if(collected.size===3&&!completed.has(levelIndex)) {
@@ -1508,10 +1498,10 @@ function updatePrompt() {
 
  } else {
   promptEl.textContent = collected.size<2
-   ? `Search the chamber for two hidden relics (${collected.size}/2); the rune tablet reveals the last.`
-   : riddleSolved
+   ? `Search for two hidden relics (${collected.size}/2), then find the derivative keypad.`
+   : cacheUnlocked
     ? 'The chest is open. Search the chamber for the hidden relic.'
-    : 'Two relics found. Find the rune tablet and solve its riddle.';
+    : 'Two relics found. Find the keypad and solve its derivative password.';
  }
 }
 
@@ -1572,15 +1562,17 @@ $('howBtn').onclick = () => {
   <p><b>Touchscreen:</b> use the joystick to move, drag across the
   scene to look around, and tap USE to collect/use.</p>
   <h3>YOUR OBJECTIVE</h3>
-  <p>Find two discreet relics, then locate the rune tablet.
-  Solve its chamber-specific riddle to open a hidden chest
-  and reveal the third relic. Collect all three, solve the
-  derivative at the central terminal, then walk through
-  the doorway to continue.</p>
+  <p>Find two discreet relics, then locate the derivative
+  keypad. Differentiate and evaluate its three functions;
+  enter the results in order as a three-digit password to
+  open the hidden chest. Collect the third relic, solve the
+  derivative at the central terminal, then escape through
+  the doorway.</p>
   <h3>IMPORTANT</h3>
   <p>Look directly at an object with the crosshair before
-  pressing E. Riddle and derivative hints are available,
-  but the relics are no longer marked by bright beams.</p>`
+  pressing E. Hints are available for both the password and
+  terminal. Relics are small and have no glow markers, so
+  search the scenery carefully.</p>`
  );
 };
 
