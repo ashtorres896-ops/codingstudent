@@ -3,109 +3,121 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10120f">
-  <meta name="description" content="Explore three atmospheric escape rooms and master derivatives as the puzzles get harder.">
-  <title>The Quiet Places — A Derivative Adventure</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#060b17">
+  <meta name="description" content="Explore ten glowing chambers and solve derivative puzzles in a first-person 3D escape room.">
+  <title>Derivative Dimension — 3D Escape Room</title>
   <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="game.js"></script>
 </head>
 <body>
-  <main class="game-shell">
-    <canvas id="world" aria-label="First-person calculus escape room"></canvas>
-    <div class="vignette" aria-hidden="true"></div>
-    <header class="hud">
-      <a class="brand" href="#" aria-label="The Quiet Places home"><span class="brand-mark">Q</span><span>THE QUIET PLACES</span></a>
-      <div class="level-chip"><span class="live-dot"></span><span id="levelLabel">THE BEGINNING</span></div>
-      <button class="sound-button" id="soundButton" aria-label="Toggle sound effects" title="Toggle sound effects">♫ <span id="soundLabel">SFX OFF</span></button>
-    </header>
+  <main id="game" aria-label="Derivative Dimension game world"></main>
 
-    <section class="room-heading" id="roomHeading" hidden>
-      <span class="eyebrow" id="roomEyebrow"></span>
-      <h1 id="roomTitle"></h1>
-      <p id="roomDescription"></p>
-    </section>
-
-    <aside class="inventory" id="inventory" hidden>
-      <span class="inventory-label">YOUR POCKETS</span>
-      <div class="inventory-slots" id="inventorySlots"></div>
-    </aside>
-
-    <div class="reticle" id="reticle" hidden><span></span><span></span></div>
-    <div class="interaction-prompt" id="interactionPrompt" hidden></div>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <button class="journal-button" id="journalButton" hidden><span>◷</span> JOURNAL <kbd>J</kbd></button>
-
-    <section class="screen intro-screen" id="introScreen">
-      <div class="intro-copy">
-        <div class="kicker"><span class="rule"></span> A FIRST-PERSON CALCULUS ADVENTURE <span class="rule"></span></div>
-        <h1>THE QUIET<br><em>PLACES</em></h1>
-        <p class="intro-story">The station's great clock has stopped. Three rooms are frozen at different moments, and each door opens only when you work out how fast something changes. Restore the rules of calculus, restart the clock, and catch the last train.</p>
-        <p class="intro-sub">Three levels. Three derivative rules. One last train.</p>
-        <button class="primary-button" id="startButton">ENTER THE STATION <span>↗</span></button>
-        <div class="intro-foot"><span>WASD TO MOVE</span><i></i><span>MOUSE TO LOOK</span><i></i><span>E TO INTERACT</span></div>
+  <header id="hud">
+    <div class="hud-brand">
+      <span class="brand-orbit">∂</span>
+      <div>
+        <h1>DERIVATIVE <span>DIMENSION</span></h1>
+        <p id="levelName">LEVEL 1 / 10</p>
       </div>
-      <div class="intro-aside">
-        <div class="story-stamp">FIELD<br>NOTES<br><span>NO. 001</span></div>
-        <p>“Change is the only thing<br>that tells you where<br>time is going.”</p>
-        <span class="aside-credit">A CALCULUS ADVENTURE THROUGH TIME</span>
-      </div>
-      <div class="corner-note">AN INTERACTIVE STORY <span>·</span> 03 ROOMS</div>
-    </section>
+    </div>
+    <div class="hud-stats">
+      <div class="stat"><span>DIFFICULTY</span><strong id="difficulty">EASY</strong></div>
+      <div class="stat"><span>RELICS</span><strong id="relicCount">0 / 3</strong></div>
+      <div class="stat"><span>SEAL</span><strong id="sealStatus">LOCKED</strong></div>
+    </div>
+    <div class="progress-track" aria-label="Game progress">
+      <div id="progress"></div>
+    </div>
+  </header>
 
-    <section class="screen pause-screen" id="pauseScreen" hidden>
-      <div class="dialog-card pause-card">
-        <span class="kicker">TAKE A BREATH</span>
-        <h2>Between<br><em>moments.</em></h2>
-        <p>The station will wait.</p>
-        <button class="primary-button" id="resumeButton">BACK TO THE ROOM <span>↗</span></button>
-        <button class="text-button" id="restartButton">RETURN TO THE BEGINNING</button>
-      </div>
-    </section>
+  <aside class="inventory-panel">
+    <span class="panel-label">CHAMBER INVENTORY</span>
+    <p id="inventoryText">Nothing collected</p>
+    <p id="chamberStatus"><span class="status-pulse"></span> <span id="sealStatusText">SEARCH THE CHAMBER</span></p>
+  </aside>
 
-    <section class="screen puzzle-screen" id="puzzleScreen" hidden>
-      <div class="dialog-card puzzle-card">
-        <button class="close-button" id="closePuzzle" aria-label="Close puzzle">×</button>
-        <span class="kicker" id="puzzleKicker">A NOTE LEFT BEHIND</span>
-        <div class="puzzle-icon" id="puzzleIcon">✳</div>
-        <h2 id="puzzleTitle"></h2>
-        <p class="puzzle-prompt" id="puzzlePrompt"></p>
-        <div class="answer-row">
-          <input id="answerInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Derivative value" aria-label="Your derivative answer">
-          <button class="primary-button" id="answerButton">TRY IT <span>↗</span></button>
-        </div>
-        <p class="puzzle-feedback" id="puzzleFeedback" aria-live="polite"></p>
-        <button class="hint-button" id="hintButton">NEED A HINT? <span>+</span></button>
-        <p class="hint-copy" id="hintCopy" hidden></p>
-      </div>
-    </section>
+  <div id="crosshair" aria-hidden="true"><i></i><i></i></div>
+  <p id="prompt">Find the three glowing objects, then activate the derivative terminal.</p>
+  <div id="toast" role="status" aria-live="polite"></div>
 
-    <section class="screen journal-screen" id="journalScreen" hidden>
-      <div class="dialog-card journal-card">
-        <button class="close-button" id="closeJournal" aria-label="Close journal">×</button>
-        <span class="kicker">THINGS WORTH REMEMBERING</span>
-        <h2>Field <em>notes.</em></h2>
-        <div id="journalEntries" class="journal-entries"></div>
-      </div>
-    </section>
+  <aside id="help">
+    <span class="panel-label">FIELD GUIDE</span>
+    <div><kbd>W A S D</kbd> <span>Move</span></div>
+    <div><kbd>↑ ↓ ← →</kbd> <span>Move</span></div>
+    <div><kbd>MOUSE</kbd> <span>Look around</span></div>
+    <div><kbd>E</kbd> <span>Collect / use</span></div>
+    <div><kbd>ESC</kbd> <span>Release mouse</span></div>
+  </aside>
 
-    <section class="screen complete-screen" id="completeScreen" hidden>
-      <div class="dialog-card complete-card">
-        <span class="kicker" id="completeKicker">THE LAST DOOR</span>
-        <div class="completion-mark">✳</div>
-        <h2 id="completeTitle">The way<br><em>home.</em></h2>
-        <p id="completeCopy"></p>
-        <button class="primary-button" id="continueButton">KEEP GOING <span>↗</span></button>
+  <section id="mainMenu" class="screen">
+    <div class="menu-card">
+      <div class="eyebrow"><span class="eyebrow-line"></span> A CALCULUS ESCAPE ADVENTURE</div>
+      <div class="title-mark">∂</div>
+      <h2>DERIVATIVE<br><em>DIMENSION</em></h2>
+      <p class="menu-lede">Ten chambers. Thirty lost relics. One way out.</p>
+      <p class="menu-copy">Step into a hidden mathematical world. Gather the glowing relics, restore each chamber's seal with a derivative, and find your way through the dimension.</p>
+      <div class="menu-actions">
+        <button id="playBtn" class="primary-button">ENTER THE DIMENSION <span>↗</span></button>
+        <button id="levelBtn" class="secondary-button">CHOOSE A CHAMBER</button>
       </div>
-    </section>
+      <div class="menu-links">
+        <button id="howBtn">HOW TO PLAY</button>
+        <span>·</span>
+        <button id="creditsBtn">ABOUT</button>
+      </div>
+      <div class="menu-foot"><span>POWER RULE</span><i></i><span>PRODUCT RULE</span><i></i><span>CHAIN RULE</span></div>
+    </div>
+    <div class="menu-aside">
+      <div class="aside-stamp">FIELD<br>NOTES<br><span>NO. 010</span></div>
+      <p>“A small change<br>can open a very<br>large door.”</p>
+      <span class="aside-caption">THE STATION IS WAITING</span>
+    </div>
+    <span class="screen-index">01 — 10 <b>CHAMBERS</b></span>
+  </section>
 
-    <footer class="game-footer" id="gameFooter" hidden>
-      <span>FOLLOW THE RATE OF CHANGE.</span>
-      <span class="footer-progress"><span id="progressLabel">ROOM 01 / 03</span><i><b id="progressBar"></b></i></span>
-      <span>ESC <span class="footer-dim">PAUSE</span></span>
-    </footer>
-  </main>
-  <script src="script.js"></script>
+  <section id="infoScreen" class="screen hidden" aria-modal="true" role="dialog">
+    <div class="dialog-card">
+      <button id="infoBack" class="close-button" aria-label="Close information">×</button>
+      <span class="eyebrow">DERIVATIVE DIMENSION</span>
+      <h2 id="infoTitle">FIELD GUIDE</h2>
+      <div id="infoBody" class="info-body"></div>
+    </div>
+  </section>
+
+  <section id="puzzleScreen" class="screen hidden" aria-modal="true" role="dialog">
+    <div class="dialog-card puzzle-card">
+      <button id="closePuzzle" class="close-button" aria-label="Close terminal">×</button>
+      <span id="puzzleKicker" class="eyebrow">DERIVATIVE SEAL</span>
+      <div class="formula-mark">d/dx</div>
+      <h2 id="puzzleTitle">LEVEL 1</h2>
+      <p id="puzzleStory" class="puzzle-story"></p>
+      <div id="problem" class="math-problem"></div>
+      <label for="answerInput">ENTER THE DERIVATIVE</label>
+      <input id="answerInput" type="text" autocomplete="off" placeholder="For example: 4x^3">
+      <div class="puzzle-actions">
+        <button id="submitAnswer" class="primary-button">SUBMIT ANSWER <span>↗</span></button>
+        <button id="showHint" class="secondary-button">SHOW HINT</button>
+      </div>
+      <p id="hintText" class="hint-text"></p>
+      <p id="feedback" class="feedback" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="endScreen" class="screen hidden" aria-modal="true" role="dialog">
+    <div class="dialog-card end-card">
+      <span class="eyebrow">THE DIMENSION IS OPEN</span>
+      <div class="title-mark">✦</div>
+      <h2>YOU FOUND<br><em>YOUR WAY OUT.</em></h2>
+      <p id="finalStats">10 / 10 chambers completed · 30 objects recovered</p>
+      <button id="returnMenu" class="primary-button">RETURN TO THE STATION <span>↗</span></button>
+    </div>
+  </section>
 </body>
 </html>

@@ -1,18 +1,26 @@
-# The Quiet Places
+# Derivative Dimension
 
-A first-person calculus escape-room game. Explore three atmospheric rooms, collect useful objects, and solve derivative challenges that introduce the power rule, product rule, and chain rule in order of difficulty.
+A first-person 3D escape-room game with ten derivative challenges, split into the three files described below.
+
+## Files
+
+- `index.html` — page structure and menus
+- `style.css` — interface styling and visual effects
+- `game.js` — Three.js scene, controls, collectibles, puzzles, and level logic
 
 ## Run it
 
-Open `index.html` in a browser, or serve this folder with a local static web server.
+1. Keep all three files in the same folder.
+2. Open the folder in Visual Studio Code.
+3. Install the Live Server extension if needed.
+4. Right-click `index.html` and choose **Open with Live Server**.
+5. Keep an internet connection available because Three.js loads from jsDelivr.
 
 ## Controls
 
-- **W / A / S / D** — move and strafe
-- **Mouse** — look around (click the 3D scene to capture the mouse)
-- **Left / Right arrows** — turn
-- **E** — interact with a nearby object
-- **J** — open your field notes
-- **Esc** — pause or close a dialog
+- **W / A / S / D** or **arrow keys** — move
+- **Mouse** — look around
+- **E** — collect a nearby object or activate the terminal
+- **Esc** — release mouse pointer
 
-Each room has a collectible, a study note explaining the rule, and a derivative problem to unlock its exit. The second answer is rounded to two decimal places. Progress is saved in browser storage, and sound effects can be toggled from the top-right button.
+Find all three collectibles in each room, activate the terminal, solve the derivative, and walk through the exit.
