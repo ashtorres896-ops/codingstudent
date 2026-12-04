@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060b17">
-  <meta name="description" content="Explore ten glowing chambers and solve derivative puzzles in a first-person 3D escape room.">
-  <title>Derivative Dimension — 3D Escape Room</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100d09">
+  <meta name="description" content="Explore ten torchlit medieval chambers and solve derivative puzzles in a first-person 3D escape room.">
+  <title>Derivative Dimension — Medieval 3D Escape Room</title>
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
     {
@@ -47,6 +47,15 @@
   <p id="prompt">Find the three glowing objects, then activate the derivative terminal.</p>
   <div id="toast" role="status" aria-live="polite"></div>
 
+  <div id="mobileControls" class="hidden" aria-label="Touch controls">
+    <div id="movePad" aria-label="Movement joystick">
+      <span class="pad-label">MOVE</span>
+      <span id="moveStick"></span>
+    </div>
+    <button id="interactBtn" type="button" aria-label="Interact with object or terminal">USE</button>
+    <span class="look-label">DRAG TO LOOK</span>
+  </div>
+
   <aside id="help">
     <span class="panel-label">FIELD GUIDE</span>
     <div><kbd>W A S D</kbd> <span>Move</span></div>
@@ -62,7 +71,7 @@
       <div class="title-mark">∂</div>
       <h2>DERIVATIVE<br><em>DIMENSION</em></h2>
       <p class="menu-lede">Ten chambers. Thirty lost relics. One way out.</p>
-      <p class="menu-copy">Step into a hidden mathematical world. Gather the glowing relics, restore each chamber's seal with a derivative, and find your way through the dimension.</p>
+      <p class="menu-copy">Explore an abandoned castle, gather its lost relics, restore each chamber's seal with a derivative, and find your way to the final gate.</p>
       <div class="menu-actions">
         <button id="playBtn" class="primary-button">ENTER THE DIMENSION <span>↗</span></button>
         <button id="levelBtn" class="secondary-button">CHOOSE A CHAMBER</button>

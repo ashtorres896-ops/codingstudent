@@ -4,21 +4,21 @@ import * as THREE from 'three';
 const $ = id => document.getElementById(id);
 
 const LEVELS = [
- {name:"Initiation Chamber",diff:"EASY",topic:"Power Rule",story:"The first seal responds to the basic power rule.",q:"f(x) = x⁴",hint:"Bring the exponent down, then subtract 1 from the exponent.",answers:["4x^3","4*x^3"]},
- {name:"Polynomial Archive",diff:"EASY",topic:"Polynomial Rules",story:"Differentiate each term separately. Constants disappear.",q:"f(x) = 5x³ − 2x + 7",hint:"Differentiate 5x³ and −2x separately. The derivative of 7 is zero.",answers:["15x^2-2","15*x^2-2"]},
- {name:"Trigonometry Hall",diff:"MEDIUM",topic:"Trigonometric Derivatives",story:"The symbols on this door are governed by sine and cosine.",q:"f(x) = 3 sin(x) + 2 cos(x)",hint:"(sin x)' = cos x and (cos x)' = −sin x.",answers:["3cos(x)-2sin(x)","3cosx-2sinx","3*cos(x)-2*sin(x)"]},
- {name:"Exponential Vault",diff:"MEDIUM",topic:"Exponential & Logarithmic",story:"Use the derivative rules for eˣ and ln(x).",q:"f(x) = eˣ + 4 ln(x)",hint:"(eˣ)' = eˣ and (ln x)' = 1/x.",answers:["e^x+4/x","e^x+4x^-1","e^x+4*x^-1"]},
- {name:"Product Engine",diff:"MEDIUM",topic:"Product Rule",story:"Two functions change together. Apply the product rule.",q:"f(x) = (x² + 3)(2x − 1)",hint:"Use f'g + fg', or expand first.",answers:["6x^2-2x+6","6*x^2-2*x+6"]},
- {name:"Quotient Crypt",diff:"HARD",topic:"Quotient Rule",story:"A divided function guards the sixth chamber.",q:"f(x) = (x² + 1) / x",hint:"Simplify first: x + 1/x. Then differentiate each term.",answers:["1-1/x^2","1-x^-2"]},
- {name:"Chain Reactor",diff:"HARD",topic:"Chain Rule",story:"A function is nested inside another function.",q:"f(x) = (3x² + 1)⁴",hint:"Differentiate the outside power, then multiply by the derivative of the inside.",answers:["24x(3x^2+1)^3","24*x*(3*x^2+1)^3","24*x*(3x^2+1)^3"]},
- {name:"Sine Labyrinth",diff:"HARD",topic:"Trigonometric Chain Rule",story:"A trigonometric function hides a polynomial inside it.",q:"f(x) = sin(2x²)",hint:"The derivative of sin(u) is cos(u)·u'. Here u = 2x².",answers:["4xcos(2x^2)","4*x*cos(2*x^2)","4*x*cos(2x^2)"]},
- {name:"Energy Core",diff:"EXPERT",topic:"Product + Exponential",story:"Combine two changing functions to power the final gate.",q:"f(x) = x²eˣ",hint:"Use the product rule: (x²)'eˣ + x²(eˣ)'.",answers:["e^x(x^2+2x)","e^x*(x^2+2*x)","e^x*(2x+x^2)"]},
- {name:"Final Dimension",diff:"EXPERT",topic:"Logarithmic Chain Rule",story:"The final seal requires the logarithmic chain rule.",q:"f(x) = ln(x² + 4x)",hint:"For ln(u), the derivative is u'/u. Differentiate the inside first.",answers:["(2x+4)/(x^2+4x)","(2*x+4)/(x^2+4*x)","(2x+4)/(x*(x+4))"]}
+ {name:"The Forgotten Dungeon",diff:"EASY",topic:"Power Rule",story:"The first seal responds to the basic power rule.",q:"f(x) = x⁴",hint:"Bring the exponent down, then subtract 1 from the exponent.",answers:["4x^3","4*x^3"]},
+ {name:"The Lost Library",diff:"EASY",topic:"Polynomial Rules",story:"Differentiate each term separately. Constants disappear.",q:"f(x) = 5x³ − 2x + 7",hint:"Differentiate 5x³ and −2x separately. The derivative of 7 is zero.",answers:["15x^2-2","15*x^2-2"]},
+ {name:"The Alchemist's Laboratory",diff:"MEDIUM",topic:"Trigonometric Derivatives",story:"The symbols on this door are governed by sine and cosine.",q:"f(x) = 3 sin(x) + 2 cos(x)",hint:"(sin x)' = cos x and (cos x)' = −sin x.",answers:["3cos(x)-2sin(x)","3cosx-2sinx","3*cos(x)-2*sin(x)"]},
+ {name:"The Clockwork Chamber",diff:"MEDIUM",topic:"Exponential & Logarithmic",story:"Use the derivative rules for eˣ and ln(x).",q:"f(x) = eˣ + 4 ln(x)",hint:"(eˣ)' = eˣ and (ln x)' = 1/x.",answers:["e^x+4/x","e^x+4x^-1","e^x+4*x^-1"]},
+ {name:"The Overgrown Garden",diff:"MEDIUM",topic:"Product Rule",story:"Two functions change together. Apply the product rule.",q:"f(x) = (x² + 3)(2x − 1)",hint:"Use f'g + fg', or expand first.",answers:["6x^2-2x+6","6*x^2-2*x+6"]},
+ {name:"The Sunken Passage",diff:"HARD",topic:"Quotient Rule",story:"A divided function guards the sixth chamber.",q:"f(x) = (x² + 1) / x",hint:"Simplify first: x + 1/x. Then differentiate each term.",answers:["1-1/x^2","1-x^-2"]},
+ {name:"The Celestial Observatory",diff:"HARD",topic:"Chain Rule",story:"A function is nested inside another function.",q:"f(x) = (3x² + 1)⁴",hint:"Differentiate the outside power, then multiply by the derivative of the inside.",answers:["24x(3x^2+1)^3","24*x*(3*x^2+1)^3","24*x*(3x^2+1)^3"]},
+ {name:"The Engine Chamber",diff:"HARD",topic:"Trigonometric Chain Rule",story:"A trigonometric function hides a polynomial inside it.",q:"f(x) = sin(2x²)",hint:"The derivative of sin(u) is cos(u)·u'. Here u = 2x².",answers:["4xcos(2x^2)","4*x*cos(2*x^2)","4*x*cos(2x^2)"]},
+ {name:"The Memory Vault",diff:"EXPERT",topic:"Product + Exponential",story:"Combine two changing functions to power the final gate.",q:"f(x) = x²eˣ",hint:"Use the product rule: (x²)'eˣ + x²(eˣ)'.",answers:["e^x(x^2+2x)","e^x*(x^2+2*x)","e^x*(2x+x^2)"]},
+ {name:"The Final Gate",diff:"EXPERT",topic:"Logarithmic Chain Rule",story:"The final seal requires the logarithmic chain rule.",q:"f(x) = ln(x² + 4x)",hint:"For ln(u), the derivative is u'/u. Differentiate the inside first.",answers:["(2x+4)/(x^2+4x)","(2*x+4)/(x^2+4*x)","(2x+4)/(x*(x+4))"]}
 ];
 
 const ACCENTS = [
- 0x16c9f2,0x7a72ff,0xff4fa3,0xffa64d,0x48e0b5,
- 0x5d9cff,0xd37aff,0xff6e6e,0x8de35d,0xffd166
+ 0xc49a5a,0x8d9a72,0x729397,0xb27a4d,0x72885f,
+ 0x658b96,0x897ca3,0xb56d43,0x968264,0xd3ad62
 ];
 
 const mainMenu = $('mainMenu');
@@ -27,8 +27,12 @@ const puzzleScreen = $('puzzleScreen');
 const endScreen = $('endScreen');
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x050b18);
-scene.fog = new THREE.FogExp2(0x071426,.018);
+scene.background = new THREE.Color(0x100e0b);
+scene.fog = new THREE.FogExp2(0x17130f,.014);
+const isCoarsePointer = matchMedia('(pointer: coarse)').matches;
+const touchControlsAvailable =
+ matchMedia('(pointer: coarse), (hover: none)').matches;
+const interactionHint = touchControlsAvailable ? 'tap USE' : 'press E';
 
 const camera = new THREE.PerspectiveCamera(
  75,innerWidth/innerHeight,.1,120
@@ -37,8 +41,8 @@ camera.position.set(0,1.7,10);
 
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio,isCoarsePointer?1.5:2));
+renderer.shadowMap.enabled = !isCoarsePointer;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = true;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -46,18 +50,18 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.28;
 $('game').appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xb8e7ff,0x101326,1.65));
+scene.add(new THREE.HemisphereLight(0xb6c4d2,0x26190f,1.15));
 
-const sun = new THREE.DirectionalLight(0xc5eaff,2);
+const sun = new THREE.DirectionalLight(0xc7d4df,1.15);
 sun.position.set(5,10,7);
-sun.castShadow = true;
+sun.castShadow = !isCoarsePointer;
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.near = .5;
 sun.shadow.camera.far = 40;
 sun.shadow.bias = -.00015;
 scene.add(sun);
 
-const roomLight = new THREE.PointLight(0x29cfff,45,40);
+const roomLight = new THREE.PointLight(0xffc078,24,40);
 roomLight.position.set(0,4,-3);
 scene.add(roomLight);
 
@@ -80,8 +84,127 @@ let won = false;
 
 const clock = new THREE.Clock();
 const keys = {};
+const mobileMove = new THREE.Vector2();
+let activeLookPointer = null;
+let lastLookX = 0;
+let lastLookY = 0;
 
 const roomBounds = {x:9.35,z:14.2};
+let torchLights = [];
+
+function makeStoneTexture() {
+ const canvas = document.createElement('canvas');
+ canvas.width = canvas.height = 512;
+ const ctx = canvas.getContext('2d');
+ ctx.fillStyle = '#28241f';
+ ctx.fillRect(0,0,512,512);
+
+ const shades = ['#514b42','#5c554a','#625b50','#49443d','#70685b'];
+ const blockW = 128;
+ const blockH = 64;
+
+ for(let row=0;row<8;row++) {
+  const offset = row%2 ? blockW/2 : 0;
+  for(let col=-1;col<5;col++) {
+   const x = col*blockW+offset;
+   const y = row*blockH;
+   ctx.fillStyle = shades[Math.floor(Math.random()*shades.length)];
+   ctx.fillRect(x+2,y+2,blockW-4,blockH-4);
+   ctx.fillStyle = 'rgba(255,235,195,.08)';
+   ctx.fillRect(x+4,y+4,blockW-8,3);
+   ctx.fillStyle = 'rgba(8,7,6,.22)';
+   ctx.fillRect(x+4,y+blockH-6,blockW-8,3);
+  }
+ }
+
+ for(let i=0;i<1800;i++) {
+  const shade = Math.random()>.5 ? 255 : 0;
+  ctx.fillStyle = `rgba(${shade},${shade},${shade},${Math.random()*.07})`;
+  ctx.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*3);
+ }
+
+ const texture = new THREE.CanvasTexture(canvas);
+ texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+ texture.repeat.set(3,2);
+ texture.colorSpace = THREE.SRGBColorSpace;
+ texture.anisotropy = 4;
+ return texture;
+}
+
+function makeFloorTexture() {
+ const canvas = document.createElement('canvas');
+ canvas.width = canvas.height = 512;
+ const ctx = canvas.getContext('2d');
+ ctx.fillStyle = '#28241f';
+ ctx.fillRect(0,0,512,512);
+
+ const shades = ['#514a40','#5a5247','#62594d','#49443c'];
+ for(let row=0;row<4;row++) {
+  for(let col=0;col<4;col++) {
+   const x = col*128;
+   const y = row*128;
+   ctx.fillStyle = shades[Math.floor(Math.random()*shades.length)];
+   ctx.fillRect(x+4,y+4,120,120);
+   ctx.strokeStyle = 'rgba(180,151,108,.18)';
+   ctx.lineWidth = 2;
+   ctx.strokeRect(x+7,y+7,114,114);
+   ctx.strokeStyle = 'rgba(12,10,8,.35)';
+   ctx.lineWidth = 3;
+   ctx.beginPath();
+   ctx.moveTo(x+Math.random()*80+15,y+20);
+   ctx.lineTo(x+Math.random()*100+10,y+Math.random()*80+30);
+   ctx.lineTo(x+Math.random()*90+20,y+112);
+   ctx.stroke();
+  }
+ }
+
+ const texture = new THREE.CanvasTexture(canvas);
+ texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+ texture.repeat.set(2,3);
+ texture.colorSpace = THREE.SRGBColorSpace;
+ texture.anisotropy = 4;
+ return texture;
+}
+
+function makeWoodTexture() {
+ const canvas = document.createElement('canvas');
+ canvas.width = 256;
+ canvas.height = 512;
+ const ctx = canvas.getContext('2d');
+ const shades = ['#49301d','#593b23','#68472a','#50351f'];
+
+ for(let plank=0;plank<4;plank++) {
+  const x = plank*64;
+  ctx.fillStyle = shades[plank];
+  ctx.fillRect(x,0,62,512);
+  ctx.strokeStyle = 'rgba(18,11,7,.55)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x+2,1,60,510);
+  for(let line=0;line<9;line++) {
+   const grainX = x+6+Math.random()*50;
+   ctx.strokeStyle = `rgba(20,12,7,${.08+Math.random()*.16})`;
+   ctx.lineWidth = 1+Math.random()*2;
+   ctx.beginPath();
+   ctx.moveTo(grainX,0);
+   ctx.bezierCurveTo(grainX-8,150,grainX+8,330,grainX,512);
+   ctx.stroke();
+  }
+ }
+
+ const texture = new THREE.CanvasTexture(canvas);
+ texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+ texture.colorSpace = THREE.SRGBColorSpace;
+ texture.anisotropy = 4;
+ return texture;
+}
+
+const stoneTexture = makeStoneTexture();
+const floorTexture = makeFloorTexture();
+const woodTexture = makeWoodTexture();
+const stoneBumpTexture = stoneTexture.clone();
+const floorBumpTexture = floorTexture.clone();
+stoneBumpTexture.colorSpace = THREE.NoColorSpace;
+floorBumpTexture.colorSpace = THREE.NoColorSpace;
 
 function toast(msg) {
  $('toast').textContent = msg;
@@ -126,8 +249,8 @@ function updateHUD() {
 function material(
  color,
  emissive=0,
- roughness=.4,
- metalness=.25
+ roughness=.72,
+ metalness=.12
 ) {
  return new THREE.MeshStandardMaterial({
   color,
@@ -155,6 +278,17 @@ function cube(w,h,d,x,y,z,color,em=0) {
  );
 }
 
+function texturedBox(w,h,d,x,y,z,sideMaterial,topMaterial=sideMaterial) {
+ return mesh(
+  new THREE.BoxGeometry(w,h,d),
+  [
+   sideMaterial,sideMaterial,topMaterial,sideMaterial,
+   sideMaterial,sideMaterial
+  ],
+  x,y,z
+ );
+}
+
 function label(text,x,y,z,color) {
  const c = document.createElement('canvas');
  c.width = 512;
@@ -162,11 +296,11 @@ function label(text,x,y,z,color) {
 
  const ctx = c.getContext('2d');
  ctx.clearRect(0,0,512,128);
- ctx.font = 'bold 42px Arial';
+ ctx.font = 'bold 36px Cinzel, Georgia, serif';
  ctx.textAlign = 'center';
  ctx.fillStyle = color;
  ctx.shadowColor = color;
- ctx.shadowBlur = 18;
+ ctx.shadowBlur = 10;
  ctx.fillText(text,256,78);
 
  const t = new THREE.CanvasTexture(c);
@@ -187,16 +321,19 @@ function label(text,x,y,z,color) {
 function buildRoom() {
  scene.remove(room);
 
+ const disposedMaterials = new Set();
  room.traverse(o => {
   if(o.geometry) o.geometry.dispose();
 
   if(o.material) {
-   if(Array.isArray(o.material)) {
-    o.material.forEach(m => m.dispose());
-   } else {
-    o.material.dispose();
-   }
+   const materials = Array.isArray(o.material) ? o.material : [o.material];
+   materials.forEach(m => {
+    if(disposedMaterials.has(m)) return;
+    disposedMaterials.add(m);
+    m.dispose();
+   });
   }
+  if(o.isSprite) o.material.map?.dispose();
  });
 
  room = new THREE.Group();
@@ -211,175 +348,451 @@ function buildRoom() {
  const accent = ACCENTS[levelIndex];
 
  const base = [
-  0x101f37,0x171b3b,0x28182f,0x30241a,
-  0x102c31,0x14233c,0x251c3c,0x321b28,
-  0x1b3022,0x342b16
+  0x17120e,0x1a1611,0x1b1512,0x201710,
+  0x151710,0x11171a,0x171622,0x1b1511,
+  0x181510,0x21190f
  ][levelIndex];
 
  scene.background.set(base);
  scene.fog.color.set(base);
- roomLight.color.setHex(accent);
+ roomLight.color.setHex(0xffbd78);
+
+ const stoneMat = new THREE.MeshStandardMaterial({
+  map:stoneTexture,
+  roughness:.96,
+  bumpMap:isCoarsePointer ? null : stoneBumpTexture,
+  bumpScale:.12,
+  color:0xb0a18a
+ });
+ const floorMat = new THREE.MeshStandardMaterial({
+  map:floorTexture,
+  roughness:.92,
+  bumpMap:isCoarsePointer ? null : floorBumpTexture,
+  bumpScale:.08,
+  color:0xb0a18a
+ });
+ const darkStoneMat = new THREE.MeshStandardMaterial({
+  map:stoneMat.map,
+  roughness:.98,
+  bumpMap:stoneMat.bumpMap,
+  bumpScale:.16,
+  color:0x746a5d
+ });
+ const woodMat = new THREE.MeshStandardMaterial({
+  map:woodTexture,
+  roughness:.82,
+  color:0xd0a76e
+ });
+ const doorMat = new THREE.MeshStandardMaterial({
+  map:woodTexture,
+  roughness:.86,
+  color:0xb9915f
+ });
+ const ironMat = new THREE.MeshStandardMaterial({
+  color:0x554b3b,
+  metalness:.72,
+  roughness:.46
+ });
+ const brassMat = new THREE.MeshStandardMaterial({
+  color:0x9c7744,
+  metalness:.68,
+  roughness:.38
+ });
+ const flameMat = new THREE.MeshStandardMaterial({
+  color:0xff9c42,
+  emissive:0xd84913,
+  emissiveIntensity:1.2,
+  roughness:.45
+ });
 
  // Room shell
 
- cube(20,.5,30,0,-.3,0,0x111d31);
- cube(20,.5,30,0,6.5,0,0x0a1426);
+ texturedBox(20,.5,30,0,-.25,0,stoneMat,floorMat);
+ texturedBox(20,.5,30,0,6.5,0,darkStoneMat);
 
- cube(.5,6.5,30,-10,3,0,0x142640);
- cube(.5,6.5,30,10,3,0,0x142640);
+ texturedBox(.5,6.5,30,-10,3,0,stoneMat);
+ texturedBox(.5,6.5,30,10,3,0,stoneMat);
 
- cube(20,6.5,.5,0,3,15,0x142640);
+ texturedBox(20,6.5,.5,0,3,15,stoneMat);
 
- cube(7,6.5,.5,-6.5,3,-15,0x142640);
- cube(7,6.5,.5,6.5,3,-15,0x142640);
+ texturedBox(7,6.5,.5,-6.5,3,-15,stoneMat);
+ texturedBox(7,6.5,.5,6.5,3,-15,stoneMat);
 
- // Floor inlays and ceiling lights
+ // Worn floor joints and ceiling stonework
 
- for(let x=-8;x<=8;x+=2) {
-  cube(.018,.018,27,x,.012,0,0x2d7895,0x2d7895);
-  cube(.018,.018,27,x,6.22,0,0x245c82,0x245c82);
+ for(let x=-8;x<=8;x+=4) {
+  cube(.025,.025,27,x,.012,0,0x5b4b37);
  }
 
- for(let z=-12;z<=12;z+=3) {
-  cube(18,.018,.018,0,.014,z,0x285d7b);
-
-  if(z%6===0) {
-   cube(18,.045,.16,0,6.12,z,accent,accent);
-  }
- }
-
- for(const side of [-1,1]) {
-  for(let z=-11;z<=11;z+=5) {
-   cube(.12,2.5,2.1,side*9.68,3,z,0x183b59,accent);
-   cube(.035,1.9,1.55,side*9.58,3,z,accent,accent);
-  }
+ for(let z=-12;z<=12;z+=6) {
+  cube(18,.025,.025,0,.014,z,0x5b4b37);
+  cube(18,.12,.18,0,6.12,z,0x393126);
  }
 
  // Central platform
 
  const dais = mesh(
   new THREE.CylinderGeometry(3.25,3.5,.22,64),
-  material(0x102b46,accent,.28,.72),
+  darkStoneMat,
   0,.05,1.2
  );
 
  const daisRing = mesh(
-  new THREE.TorusGeometry(3.12,.055,10,80),
-  material(accent,accent,.2,.65),
+  new THREE.TorusGeometry(3.12,.035,10,80),
+  brassMat,
   0,.19,1.2
  );
 
  daisRing.rotation.x = Math.PI/2;
  decor.push(daisRing);
 
- for(let x=-8;x<=8;x+=4) {
-  cube(.07,.07,29,x,.04,0,accent,accent);
-  cube(.07,.07,29,x,6.17,0,accent,accent);
- }
-
- for(let z=-12;z<=12;z+=4) {
-  cube(19,.05,.07,0,.05,z,accent,accent);
- }
-
  // Exit doorway
 
- cube(.32,4.8,.5,-1.8,2.4,-14.7,accent,accent);
- cube(.32,4.8,.5,1.8,2.4,-14.7,accent,accent);
- cube(3.9,.32,.5,0,4.8,-14.7,accent,accent);
+ texturedBox(.38,4.7,.65,-1.9,2.35,-14.45,darkStoneMat);
+ texturedBox(.38,4.7,.65,1.9,2.35,-14.45,darkStoneMat);
+ texturedBox(4.4,.42,.7,0,4.85,-14.45,darkStoneMat);
 
- door = cube(
-  3.35,4.35,.38,
-  0,2.15,-14.65,
-  0x173d5b,accent
+ const doorwayArch = mesh(
+  new THREE.TorusGeometry(2.15,.22,10,36,Math.PI),
+  brassMat,
+  0,2.7,-14.28
+ );
+
+ door = mesh(
+  new THREE.BoxGeometry(3.35,4.35,.38),
+  doorMat,
+  0,2.15,-14.65
  );
 
  door.material.transparent = true;
- door.material.opacity = .95;
+ door.material.opacity = 1;
+
+ const addDoorDetail = (geometry,mat,x,y,z,rotationX=0) => {
+  const detail = new THREE.Mesh(geometry,mat);
+  detail.position.set(x,y,z);
+  detail.rotation.x = rotationX;
+  detail.castShadow = true;
+  door.add(detail);
+  return detail;
+ };
+
+ for(const y of [.8,3.35]) {
+  addDoorDetail(
+   new THREE.BoxGeometry(3.25,.13,.09),ironMat,0,y,.23
+  );
+  for(let x=-1.38;x<=1.4;x+=.46) {
+   addDoorDetail(
+    new THREE.SphereGeometry(.055,8,8),brassMat,x,y,.3
+   );
+  }
+ }
+
+ addDoorDetail(
+  new THREE.CylinderGeometry(.42,.42,.11,32),
+  ironMat,0,2.15,.25,Math.PI/2
+ );
+ addDoorDetail(
+  new THREE.TorusGeometry(.34,.055,8,32),
+  brassMat,0,2.15,.33
+ );
+ const keyhole = new THREE.Mesh(
+  new THREE.CapsuleGeometry(.07,.2,4,8),
+  new THREE.MeshStandardMaterial({color:0x160f09,roughness:.8})
+ );
+ keyhole.position.set(0,2.12,.34);
+ door.add(keyhole);
 
  // Pillars
 
  for(const x of [-8.1,8.1]) {
   for(const z of [-10,-4,4,10]) {
    mesh(
-    new THREE.CylinderGeometry(.32,.48,5.5,10),
-    material(0x1c3853,accent),
+    new THREE.CylinderGeometry(.36,.5,5.5,10),
+    stoneMat,
     x,2.75,z
    );
 
-   const ring = mesh(
-    new THREE.TorusGeometry(.46,.045,8,24),
-    material(accent,accent),
-    x,1,z
-   );
-
-   ring.rotation.x = Math.PI/2;
-
    mesh(
-    new THREE.CylinderGeometry(.55,.55,.16,10),
-    material(accent,accent),
-    x,5.6,z
+    new THREE.CylinderGeometry(.58,.58,.2,10),
+    darkStoneMat,
+    x,.1,z
+   );
+   mesh(
+    new THREE.CylinderGeometry(.58,.58,.22,10),
+    darkStoneMat,
+    x,5.55,z
    );
   }
  }
 
- for(const z of [-10,-3,4,11]) {
-  const l = new THREE.PointLight(accent,22,12);
-  l.position.set(0,5.6,z);
-  room.add(l);
+ torchLights = [];
+ [-10,-3,4,11].forEach((z,index) => {
+  for(const side of [-1,1]) {
+   const x = side*9.64;
+   texturedBox(.16,.62,.48,x,2.35,z,ironMat);
+   texturedBox(.42,.1,.1,side*9.43,2.55,z,ironMat);
+   mesh(
+    new THREE.CylinderGeometry(.055,.085,.38,8),
+    ironMat,
+    side*9.39,2.78,z
+   );
+   mesh(
+    new THREE.ConeGeometry(.14,.42,7),
+    flameMat,
+    side*9.39,3.13,z
+   );
 
-  cube(2,.08,.35,0,6.1,z,accent,accent);
+   if(side===(index%2 ? 1 : -1)) {
+    const light = new THREE.PointLight(0xff9a50,14,13);
+    light.position.set(side*9.25,3.1,z);
+    light.userData.baseIntensity = 14;
+    light.userData.phase = index*1.7;
+    room.add(light);
+    torchLights.push(light);
+   }
+  }
+ });
+
+ const wallBannerMat = new THREE.MeshStandardMaterial({
+  color:accent,
+  roughness:.88,
+  side:THREE.DoubleSide
+ });
+ for(const side of [-1,1]) {
+  const banner = mesh(
+   new THREE.PlaneGeometry(1.15,2.4),
+   wallBannerMat,
+   side*9.36,4.25,0
+  );
+  banner.rotation.y = side<0 ? Math.PI/2 : -Math.PI/2;
+ }
+
+ const addWallGear = (side,y,z,radius) => {
+  const ring = mesh(
+   new THREE.TorusGeometry(radius,.09,8,12),
+   brassMat,
+   side*9.22,y,z
+  );
+  ring.rotation.y = side*Math.PI/2;
+  ring.userData.spin = true;
+  decor.push(ring);
+
+  const hub = mesh(
+   new THREE.CylinderGeometry(.16,.16,.18,12),
+   ironMat,
+   side*9.16,y,z
+  );
+  hub.rotation.z = Math.PI/2;
+ };
+
+ if(levelIndex===1) {
+  const bookColors = [0x623d2b,0x35473d,0x7a5a32,0x544158];
+  for(const side of [-1,1]) {
+   const x = side*8.92;
+   for(const y of [.7,1.45,2.2]) {
+    texturedBox(.5,.12,2.2,x,y,0,woodMat);
+   }
+   for(const z of [-1.04,1.04]) {
+    texturedBox(.5,2.35,.12,x,1.55,z,woodMat);
+   }
+   for(let shelf=0;shelf<3;shelf++) {
+    for(let book=0;book<7;book++) {
+     const height = .36+((book+shelf)%3)*.07;
+     cube(
+      .18,height,.16,
+      side*8.62,.82+shelf*.75+height/2,
+      -.82+book*.27,
+      bookColors[(book+shelf)%bookColors.length]
+     );
+    }
+   }
+  }
+ }
+
+ if(levelIndex===2) {
+  const glassMat = new THREE.MeshStandardMaterial({
+   color:0x91a99a,
+   metalness:.12,
+   roughness:.2,
+   transparent:true,
+   opacity:.58
+  });
+  for(const side of [-1,1]) {
+   const x = side*7.2;
+   cube(1.5,.16,2.2,x,.9,-2,0x4c3824);
+   for(let bottle=0;bottle<3;bottle++) {
+    const z = -2.7+bottle*.7;
+    mesh(
+     new THREE.CylinderGeometry(.2,.25,.48,10),
+     glassMat,
+     x,1.22,z
+    );
+    mesh(
+     new THREE.SphereGeometry(.18,10,8),
+     material([0x9b5935,0x87904e,0x496b75][bottle],0,.35,.1),
+     x,1.12,z
+    );
+    cube(.12,.22,.12,x,1.57,z,0x604326);
+   }
+  }
+ }
+
+ if(levelIndex===3||levelIndex===7) {
+  for(const side of [-1,1]) {
+   for(const [y,z,radius] of [[4.4,-7,.9],[3.1,1,.65],[4.8,8,.75]]) {
+    addWallGear(side,y,z,radius);
+   }
+  }
+ }
+
+ if(levelIndex===4) {
+  const leafMat = new THREE.MeshStandardMaterial({
+   color:0x3e5a36,
+   roughness:.9
+  });
+  for(const side of [-1,1]) {
+   for(const z of [-7,-1,5]) {
+    const points = [];
+    for(let step=0;step<=8;step++) {
+     const y = .2+step*.53;
+     points.push(new THREE.Vector3(
+      side*(9.48+Math.sin(step*1.1+z)*.12),
+      y,
+      z+Math.cos(step*.8+z)*.42
+     ));
+    }
+    const vine = mesh(
+     new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(points),32,.035,6,false
+     ),
+     leafMat,
+     0,0,0
+    );
+    for(let leaf=1;leaf<8;leaf+=2) {
+     const point = points[leaf];
+     mesh(
+      new THREE.SphereGeometry(.12,7,5),
+      leafMat,
+      point.x-side*.08,point.y,point.z+.12
+     );
+    }
+   }
+  }
+ }
+
+ if(levelIndex===5) {
+  const poolMat = new THREE.MeshStandardMaterial({
+   color:0x385c60,
+   metalness:.25,
+   roughness:.2,
+   transparent:true,
+   opacity:.68,
+   depthWrite:false
+  });
+  for(const [x,z] of [[-5,-2],[5,5],[-5,9]]) {
+   const pool = mesh(
+    new THREE.CircleGeometry(1.8,32),
+    poolMat,
+    x,.025,z
+   );
+   pool.rotation.x = -Math.PI/2;
+   mesh(
+    new THREE.TorusGeometry(1.82,.045,6,32),
+    darkStoneMat,
+    x,.04,z
+   ).rotation.x = Math.PI/2;
+  }
+ }
+
+ if(levelIndex===6) {
+  const starMetal = new THREE.MeshStandardMaterial({
+   color:0x65727c,
+   metalness:.65,
+   roughness:.42
+  });
+  for(const [rotationX,rotationY,rotationZ] of [
+   [.2,.4,.15],[1.1,.2,.6],[.6,1.15,.1]
+  ]) {
+   const ring = mesh(
+    new THREE.TorusGeometry(1.35,.035,8,48),
+    starMetal,
+    0,5.45,0
+   );
+   ring.rotation.set(rotationX,rotationY,rotationZ);
+  }
+  mesh(
+   new THREE.IcosahedronGeometry(.28,1),
+   brassMat,
+   0,5.45,0
+  );
+ }
+
+ if(levelIndex===8) {
+  for(const side of [-1,1]) {
+   for(const z of [-6,6]) {
+    texturedBox(2.2,.68,1.25,side*7.65,.34,z,darkStoneMat);
+    texturedBox(2.35,.22,1.38,side*7.65,.78,z,darkStoneMat);
+    mesh(
+     new THREE.TorusGeometry(.24,.035,8,24),
+     brassMat,
+     side*7.65,.91,z
+    );
+   }
+  }
  }
 
  // Central terminal
 
- cube(2.8,.45,1.9,0,.25,-3.3,0x142d47);
- cube(2.25,.12,1.5,0,.53,-3.3,accent,accent);
+ texturedBox(2.8,.45,1.9,0,.25,-3.3,darkStoneMat);
+ cube(2.25,.12,1.5,0,.53,-3.3,0x705632);
 
- terminal = cube(
+ terminal = mesh(
+  new THREE.BoxGeometry(1.9,1.35,.22),
+  ironMat,
+  0,1.35,-4.05
+ );
+ cube(
   1.9,1.35,.22,
-  0,1.35,-4.05,
-  0x09253e,accent
+  0,1.35,-3.91,
+  0x554331
  );
 
  terminal.userData.kind = 'terminal';
 
- label('DERIVATIVE SEAL',0,2.35,-4.08,'#a8f2ff');
+ mesh(
+  new THREE.BoxGeometry(2.02,1.47,.07),
+  brassMat,
+  0,1.35,-3.84
+ );
+ label('DERIVATIVE SEAL',0,2.35,-3.82,'#e1c28a');
 
- // Rotating centerpiece
-
- const geo = levelIndex%3===0
-  ? new THREE.IcosahedronGeometry(1.1,1)
-  : levelIndex%3===1
-   ? new THREE.OctahedronGeometry(1.25)
-   : new THREE.TorusKnotGeometry(.8,.22,90,12);
+ // Brass chamber mechanism
 
  const centerpiece = mesh(
-  geo,
-  material(accent,accent,.22,.5),
+  new THREE.CylinderGeometry(1.1,1.1,.2,12),
+  brassMat,
   0,3.8,5
  );
-
+ centerpiece.rotation.x = Math.PI/2;
+ centerpiece.userData.spin = true;
  decor.push(centerpiece);
 
- const orbitA = mesh(
-  new THREE.TorusGeometry(1.75,.035,10,80),
-  material(accent,accent,.18,.7),
-  0,3.8,5
+ const gearRing = mesh(
+  new THREE.TorusGeometry(.76,.11,8,12),
+  ironMat,
+  0,3.8,5.14
  );
+ gearRing.userData.spin = true;
+ decor.push(gearRing);
 
- orbitA.rotation.set(.9,.25,.2);
- decor.push(orbitA);
-
- const orbitB = mesh(
-  new THREE.TorusGeometry(2.05,.022,8,80),
-  material(0xb7f6ff,0x4aaaff,.2,.65),
-  0,3.8,5
+ const gearHub = mesh(
+  new THREE.CylinderGeometry(.24,.24,.25,12),
+  brassMat,
+  0,3.8,5.27
  );
+ gearHub.rotation.x = Math.PI/2;
 
- orbitB.rotation.set(.2,.8,1.1);
- decor.push(orbitB);
-
- const coreLight = new THREE.PointLight(accent,7,13);
+ const coreLight = new THREE.PointLight(0xffc477,2.5,9);
  coreLight.position.set(0,3.8,5);
  room.add(coreLight);
 
@@ -400,28 +813,84 @@ function buildRoom() {
   spots[(levelIndex*2+4)%6]
  ];
 
- const shapes = [
-  new THREE.OctahedronGeometry(.46),
-  new THREE.TorusKnotGeometry(.3,.11,64,9),
-  new THREE.IcosahedronGeometry(.45,1)
- ];
+ const keyShape = new THREE.Shape();
+ keyShape.moveTo(-.02,.12);
+ keyShape.lineTo(.82,.12);
+ keyShape.lineTo(.82,.3);
+ keyShape.lineTo(1,.3);
+ keyShape.lineTo(1,.02);
+ keyShape.lineTo(.72,.02);
+ keyShape.lineTo(.72,-.12);
+ keyShape.lineTo(-.02,-.12);
+ keyShape.absarc(-.34,0,.34,-.36,.36,true);
+ const keyHole = new THREE.Path();
+ keyHole.absarc(-.34,0,.16,0,Math.PI*2,true);
+ keyShape.holes.push(keyHole);
+ const keyGeometry = new THREE.ExtrudeGeometry(keyShape,{
+  depth:.12,
+  bevelEnabled:true,
+  bevelSegments:1,
+  steps:1,
+  bevelSize:.02,
+  bevelThickness:.01
+ });
+ keyGeometry.scale(.8,.8,1);
+ keyGeometry.translate(-.13,0,-.06);
+
+ const gearShape = new THREE.Shape();
+ const gearTeeth = 8;
+ for(let i=0;i<gearTeeth*4;i++) {
+  const angle = i*Math.PI*2/(gearTeeth*4);
+  const radius = i%4===1||i%4===2 ? .46 : .34;
+  const x = Math.cos(angle)*radius;
+  const y = Math.sin(angle)*radius;
+  if(i===0) gearShape.moveTo(x,y);
+  else gearShape.lineTo(x,y);
+ }
+ gearShape.closePath();
+ const gearHole = new THREE.Path();
+ gearHole.absarc(0,0,.14,0,Math.PI*2,true);
+ gearShape.holes.push(gearHole);
+ const gearGeometry = new THREE.ExtrudeGeometry(gearShape,{depth:.12,bevelEnabled:true,bevelSize:.02,bevelThickness:.01,bevelSegments:1});
+ gearGeometry.translate(0,0,-.06);
+
+ const sigilShape = new THREE.Shape();
+ for(let i=0;i<10;i++) {
+  const angle = -Math.PI/2+i*Math.PI/5;
+  const radius = i%2 ? .2 : .46;
+  const x = Math.cos(angle)*radius;
+  const y = Math.sin(angle)*radius;
+  if(i===0) sigilShape.moveTo(x,y);
+  else sigilShape.lineTo(x,y);
+ }
+ sigilShape.closePath();
+ const sigilGeometry = new THREE.ExtrudeGeometry(sigilShape,{
+  depth:.12,
+  bevelEnabled:true,
+  bevelSize:.025,
+  bevelThickness:.015,
+  bevelSegments:1
+ });
+ sigilGeometry.translate(0,0,-.06);
+
+ const shapes = [keyGeometry,gearGeometry,sigilGeometry];
 
  const names = [
-  'AZURE CRYSTAL',
+  'IRON KEY',
   'GOLDEN GEAR',
-  'VIOLET SIGIL'
+  'ROYAL SIGIL'
  ];
 
  const colors = [
-  0x65eaff,
-  0xffd36a,
-  0xc28aff
+  0xa5aaa0,
+  0xd1a65f,
+  0x9a7890
  ];
 
  chosen.forEach((p,i) => {
   const r = mesh(
    shapes[i],
-   material(colors[i],colors[i],.2,.55),
+   material(colors[i],0,.56,.52),
    p[0],p[1],p[2]
   );
 
@@ -436,39 +905,25 @@ function buildRoom() {
 
   const halo = mesh(
    new THREE.TorusGeometry(.65,.025,8,32),
-   material(colors[i],colors[i]),
+   brassMat,
    p[0],.12,p[2]
   );
 
   halo.rotation.x = Math.PI/2;
 
-  const glow = new THREE.PointLight(colors[i],3,4);
+  const glow = new THREE.PointLight(colors[i],1.2,2.8);
   glow.position.set(p[0],p[1],p[2]);
   room.add(glow);
 
   mesh(
    new THREE.CylinderGeometry(.42,.55,.18,24),
-   material(0x183650,colors[i],.3,.65),
+   darkStoneMat,
    p[0],.12,p[2]
   );
 
-  const beam = mesh(
-   new THREE.CylinderGeometry(.025,.16,1.35,16,1,true),
-   new THREE.MeshBasicMaterial({
-    color:colors[i],
-    transparent:true,
-    opacity:.12,
-    side:THREE.DoubleSide,
-    depthWrite:false
-   }),
-   p[0],.85,p[2]
-  );
-
-  decor.push(beam);
-
   const topRing = mesh(
    new THREE.TorusGeometry(.34,.025,8,32),
-   material(colors[i],colors[i]),
+   brassMat,
    p[0],.34,p[2]
   );
 
@@ -500,10 +955,10 @@ function buildRoom() {
  const dust = new THREE.Points(
   pg,
   new THREE.PointsMaterial({
-   color:0xb8efff,
-   size:.045,
+   color:0xd3c09d,
+   size:.035,
    transparent:true,
-   opacity:.72,
+   opacity:.5,
    blending:THREE.AdditiveBlending,
    depthWrite:false
   })
@@ -558,12 +1013,14 @@ function openPuzzle() {
  $('hintText').textContent = '';
 
  puzzleScreen.classList.remove('hidden');
+ $('mobileControls').classList.add('hidden');
  $('answerInput').focus();
 }
 
 function closePuzzle() {
  puzzleOpen = false;
  puzzleScreen.classList.add('hidden');
+ if(started) $('mobileControls').classList.remove('hidden');
 }
 
 function submitAnswer() {
@@ -630,7 +1087,7 @@ function interact() {
  const hits = raycaster.intersectObjects(targets,false);
 
  if(!hits.length) {
-  toast('Look directly at a glowing object or terminal.');
+  toast(`Look directly at a glowing object or terminal, then ${interactionHint}.`);
   return;
  }
 
@@ -650,7 +1107,7 @@ function interact() {
 
   if(collected.size===3) {
    promptEl.textContent =
-   'All objects found! Look at the terminal and press E.';
+   `All objects found! Look at the terminal and ${interactionHint}.`;
   }
 
  } else if(obj.userData.kind==='terminal') {
@@ -663,7 +1120,7 @@ function interact() {
 document.addEventListener('keydown',e => {
  keys[e.code] = true;
 
- if(e.code==='KeyE') interact();
+ if(e.code==='KeyE'&&!e.repeat) interact();
 });
 
 document.addEventListener('keyup',e => {
@@ -687,11 +1144,87 @@ document.addEventListener('mousemove',e => {
  camera.rotation.set(pitch,yaw,0);
 });
 
-renderer.domElement.addEventListener('click',() => {
+renderer.domElement.addEventListener('pointerdown',e => {
+ if(e.pointerType!=='touch'||!started||puzzleOpen) return;
+
+ activeLookPointer = e.pointerId;
+ lastLookX = e.clientX;
+ lastLookY = e.clientY;
+ renderer.domElement.setPointerCapture(e.pointerId);
+});
+
+renderer.domElement.addEventListener('pointermove',e => {
+ if(e.pointerType!=='touch'||e.pointerId!==activeLookPointer||puzzleOpen) return;
+
+ yaw -= (e.clientX-lastLookX)*.004;
+ pitch -= (e.clientY-lastLookY)*.004;
+ pitch = Math.max(-1.35,Math.min(1.35,pitch));
+ camera.rotation.order = 'YXZ';
+ camera.rotation.set(pitch,yaw,0);
+
+ lastLookX = e.clientX;
+ lastLookY = e.clientY;
+});
+
+function stopTouchLook(e) {
+ if(e.pointerId===activeLookPointer) activeLookPointer = null;
+}
+
+renderer.domElement.addEventListener('pointerup',stopTouchLook);
+renderer.domElement.addEventListener('pointercancel',stopTouchLook);
+
+const movePad = $('movePad');
+const moveStick = $('moveStick');
+let activeMovePointer = null;
+
+function updateMobileMove(e) {
+ const rect = movePad.getBoundingClientRect();
+ const radius = (rect.width-50)/2;
+ const dx = e.clientX-(rect.left+rect.width/2);
+ const dy = e.clientY-(rect.top+rect.height/2);
+ const distance = Math.min(Math.hypot(dx,dy),radius);
+ const angle = Math.atan2(dy,dx);
+ const x = Math.cos(angle)*distance;
+ const y = Math.sin(angle)*distance;
+
+ mobileMove.set(x/radius,y/radius);
+ moveStick.style.transform =
+  `translate(-50%,-50%) translate(${x}px,${y}px)`;
+}
+
+movePad.addEventListener('pointerdown',e => {
+ if(e.pointerType==='mouse') return;
+ e.preventDefault();
+ activeMovePointer = e.pointerId;
+ movePad.setPointerCapture(e.pointerId);
+ updateMobileMove(e);
+});
+
+movePad.addEventListener('pointermove',e => {
+ if(e.pointerId===activeMovePointer) updateMobileMove(e);
+});
+
+function stopMobileMove(e) {
+ if(e.pointerId!==activeMovePointer) return;
+ activeMovePointer = null;
+ mobileMove.set(0,0);
+ moveStick.style.transform = 'translate(-50%,-50%)';
+}
+
+movePad.addEventListener('pointerup',stopMobileMove);
+movePad.addEventListener('pointercancel',stopMobileMove);
+$('interactBtn').addEventListener('click',interact);
+
+renderer.domElement.addEventListener('click',e => {
  if(started&&!puzzleOpen&&!mainMenu.classList.contains('hidden')) return;
 
- if(started&&!puzzleOpen) {
-  renderer.domElement.requestPointerLock();
+ if(
+  started&&
+  !puzzleOpen&&
+  e.pointerType==='mouse'&&
+  matchMedia('(any-pointer: fine)').matches
+ ) {
+  renderer.domElement.requestPointerLock?.();
  }
 });
 
@@ -718,6 +1251,8 @@ function movePlayer(dt) {
  if(keys.KeyS||keys.ArrowDown) v.sub(forward);
  if(keys.KeyD||keys.ArrowRight) v.add(right);
  if(keys.KeyA||keys.ArrowLeft) v.sub(right);
+ v.addScaledVector(right,mobileMove.x);
+ v.addScaledVector(forward,-mobileMove.y);
 
  if(v.lengthSq()) {
   v.normalize().multiplyScalar(5*dt);
@@ -762,14 +1297,14 @@ function updatePrompt() {
 
   promptEl.textContent =
    o.userData.kind==='relic'
-    ? `Press E to collect ${o.userData.name}`
+    ? `${touchControlsAvailable?'Tap USE':'Press E'} to collect ${o.userData.name}`
     : collected.size===3
-     ? 'Press E to activate the derivative terminal'
+     ? `${touchControlsAvailable?'Tap USE':'Press E'} to activate the derivative terminal`
      : 'Find all 3 glowing objects before using the terminal.';
 
  } else if(collected.size===3&&!completed.has(levelIndex)) {
   promptEl.textContent =
-   'All objects collected. Find the terminal and press E.';
+   `All objects collected. Find the terminal and ${interactionHint}.`;
 
  } else if(completed.has(levelIndex)) {
   promptEl.textContent =
@@ -786,6 +1321,7 @@ function updatePrompt() {
 function nextLevel() {
  if(levelIndex===9) {
   started = false;
+  $('mobileControls').classList.add('hidden');
   document.exitPointerLock?.();
 
   $('finalStats').textContent =
@@ -811,10 +1347,13 @@ function startAt(index) {
  mainMenu.classList.add('hidden');
  infoScreen.classList.add('hidden');
  endScreen.classList.add('hidden');
+ $('mobileControls').classList.remove('hidden');
 
  buildRoom();
 
- renderer.domElement.requestPointerLock();
+ if(matchMedia('(pointer: fine)').matches) {
+  renderer.domElement.requestPointerLock?.();
+ }
 }
 
 // Information screens
@@ -829,11 +1368,13 @@ $('howBtn').onclick = () => {
  showInfo(
   'HOW TO PLAY',
   `<h3>CONTROLS</h3>
-  <p><b>W A S D</b> move · <b>Mouse</b> look around ·
-  <b>E</b> collect/use · <b>ESC</b> release mouse</p>
+  <p><b>Desktop:</b> W A S D or arrow keys to move, mouse to look,
+  and E to collect/use. Press Esc to release the mouse.</p>
+  <p><b>Touchscreen:</b> use the joystick to move, drag across the
+  scene to look around, and tap USE to collect/use.</p>
   <h3>YOUR OBJECTIVE</h3>
   <p>Each chamber contains three hidden objects:
-  an Azure Crystal, a Golden Gear, and a Violet Sigil.
+  an Iron Key, a Golden Gear, and a Royal Sigil.
   Find all three, then look at the central terminal
   and press E. Solve the derivative question to unlock
   the exit. Walk through the doorway to continue.</p>
@@ -891,6 +1432,7 @@ $('returnMenu').onclick = () => {
  endScreen.classList.add('hidden');
  mainMenu.classList.remove('hidden');
  started = false;
+ $('mobileControls').classList.add('hidden');
 };
 
 // Main animation loop
@@ -904,6 +1446,11 @@ function animate() {
  movePlayer(dt);
 
  decor.forEach(o => {
+  if(o.userData.spin) {
+   o.rotation.z += dt*.2;
+   return;
+  }
+
   if(
    o.geometry.type==='IcosahedronGeometry'||
    o.geometry.type==='OctahedronGeometry'||
@@ -912,6 +1459,12 @@ function animate() {
    o.rotation.y += dt*.45;
    o.rotation.x += dt*.2;
   }
+ });
+
+ torchLights.forEach(light => {
+  light.intensity =
+   light.userData.baseIntensity*
+   (.9+.1*Math.sin(t*13+light.userData.phase));
  });
 
  targets.forEach(o => {

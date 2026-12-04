@@ -1,6 +1,6 @@
 # Derivative Dimension
 
-A first-person 3D escape-room game with ten derivative challenges, split into the three files described below.
+A torchlit medieval first-person 3D escape-room game with ten derivative challenges, procedural stone and wood textures, and chamber-specific scenery.
 
 ## Files
 
@@ -8,19 +8,35 @@ A first-person 3D escape-room game with ten derivative challenges, split into th
 - `style.css` — interface styling and visual effects
 - `game.js` — Three.js scene, controls, collectibles, puzzles, and level logic
 
+Stone, floor, and wood textures are generated in the browser, so the game
+doesn't need downloaded art assets.
+
 ## Run it
 
 1. Keep all three files in the same folder.
 2. Open the folder in Visual Studio Code.
 3. Install the Live Server extension if needed.
-4. Right-click `index.html` and choose **Open with Live Server**.
-5. Keep an internet connection available because Three.js loads from jsDelivr.
+4. Right-click `index.html` and choose **Open with Live Server** (or serve the
+   folder from any static web host).
+5. Use a modern browser with WebGL enabled and an internet connection; Three.js
+   and the fonts load from CDNs.
 
 ## Controls
+
+### Desktop
 
 - **W / A / S / D** or **arrow keys** — move
 - **Mouse** — look around
 - **E** — collect a nearby object or activate the terminal
 - **Esc** — release mouse pointer
+
+### Phones and tablets
+
+- **On-screen joystick** — move
+- **Drag across the scene** — look around
+- **USE** — collect a targeted object or activate the terminal
+
+The layout and touch controls adapt to smaller screens. On a touchscreen
+computer, keyboard and mouse controls remain available too.
 
 Find all three collectibles in each room, activate the terminal, solve the derivative, and walk through the exit.
